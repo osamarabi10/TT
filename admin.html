@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<link rel="manifest" href="/admin.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maison Éclat Admin">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="robots" content="noindex,nofollow">
+<title>Maison Éclat Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=14">
+<style>
+body{background:var(--ivory)}
+.adm{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh}
+.side{min-width:0}
+.side{background:var(--pearl);border-right:1px solid var(--hairline);padding:16px}
+.side .logo{font-size:22px;display:block;margin-bottom:4px}
+.side nav{display:flex;gap:4px;overflow-x:auto;margin-top:12px;scrollbar-width:none}
+.side nav a{flex:none;padding:10px 14px;border-radius:var(--r-pill);font-size:14px;white-space:nowrap}
+.side nav a.on{background:var(--sage-deep);color:#fff}
+.content{padding:24px 16px 96px;min-width:0}
+.content h1{font-size:32px;margin-bottom:20px}
+/* ---- phones & tablets: compact sticky menu, finger-sized controls, tables become cards ---- */
+@media(max-width:899px){
+ .adm{grid-template-rows:auto 1fr}
+ .side{position:sticky;top:0;z-index:30;padding:8px 12px 6px;border-right:0;border-bottom:1px solid var(--hairline)}
+ .side .logo{font-size:18px;display:inline-block;margin:0 8px 0 0}
+ .side nav{margin-top:6px}
+ .content{padding:16px 12px 96px}
+ .content h1{font-size:26px;margin-bottom:14px}
+}
+@media(max-width:700px){
+ .sbtn{min-height:44px;padding:0 16px}
+ input,select,textarea{font-size:16px!important} /* stops iPhone zooming into fields */
+ .row input,.row select,td input,td select{min-height:44px}
+ .row>input,.row>select{flex:1 1 140px}
+ .panel{overflow-x:visible;padding:12px}
+ .kpi b{font-size:22px}
+ .modal-box{max-height:94vh;padding:16px 14px}
+ table.cards,table.cards tbody,table.cards tr,table.cards td{display:block;width:100%}
+ table.cards tr:first-child{display:none}
+ table.cards tr{border:1px solid var(--hairline);border-radius:6px;padding:8px 12px;margin-bottom:10px;background:#fff}
+ table.cards td{border:0;padding:5px 0;display:flex;gap:12px;justify-content:space-between;align-items:center;text-align:right;min-height:0}
+ table.cards td::before{content:attr(data-label);font:500 11px/16px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-muted);text-align:left;flex:none}
+ table.cards td[data-label=""]{justify-content:flex-start;text-align:left}
+ table.cards td[data-label=""]::before{display:none}
+ table.cards td[data-label=""]{display:inline-flex;width:auto;margin-right:8px;vertical-align:middle;flex-wrap:wrap;gap:6px}
+ table.cards td{flex-wrap:wrap}
+ table.cards td .mini{width:56px;height:56px}
+ table.cards td:empty{display:none}
+}
+@media(min-width:900px){.adm{grid-template-columns:230px minmax(0,1fr)}.side nav{flex-direction:column}.side{position:sticky;top:0;height:100vh}.content{padding:40px}}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:24px}
+@media(min-width:900px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:#fff;border:1px solid var(--hairline);border-radius:var(--r-md);padding:16px}
+.kpi b{display:block;font-family:var(--display);font-weight:400;font-size:28px;margin-top:4px}
+.panel{background:#fff;border:1px solid var(--hairline);border-radius:var(--r-md);padding:16px;margin-bottom:20px;overflow-x:auto}
+.panel h2{font-size:22px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font:500 11px/16px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted);padding:8px;border-bottom:1px solid var(--hairline);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--hairline);vertical-align:middle}
+td .mini{width:44px;height:44px;border-radius:4px;overflow:hidden;background:var(--pearl)}
+td .mini img,td .mini svg{width:100%;height:100%;object-fit:cover}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;border:1px solid currentColor;white-space:nowrap}
+.s-ok{color:var(--success)}.s-warn{color:var(--warning)}.s-bad{color:var(--danger)}.s-mid{color:var(--sage-deep)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.row input,.row select,td input,td select{min-height:38px;padding:6px 10px;border:1px solid var(--hairline);border-radius:2px;background:#fff}
+td input[type=number]{width:90px}
+.sbtn{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--hairline);background:#fff;cursor:pointer;font-size:13px}
+.sbtn.danger{color:var(--danger)}
+.modal{position:fixed;inset:0;background:rgba(46,42,38,.4);display:none;align-items:flex-end;justify-content:center;z-index:70}
+.modal.open{display:flex}
+.modal-box{background:var(--ivory);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:12px 12px 0 0;padding:20px}
+@media(min-width:700px){.modal{align-items:center}.modal-box{border-radius:8px}}
+.imgs{display:flex;gap:8px;flex-wrap:wrap}
+.imgs div{position:relative;width:80px;height:80px;border-radius:4px;overflow:hidden;background:var(--pearl)}
+.imgs img{width:100%;height:100%;object-fit:cover}
+.imgs button{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:var(--ink);color:#fff;cursor:pointer;font-size:12px}
+.edh{font:500 12px/16px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--rose-deep);margin:20px 0 10px;padding-top:12px;border-top:1px solid var(--hairline)}
+.edh:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.checks{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px;font-size:14px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:160px;padding-top:8px}
+.bars div{flex:1;background:var(--sage);border-radius:2px 2px 0 0;position:relative;min-height:2px}
+.bars div:hover{background:var(--sage-deep)}
+.bars div span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--ink-muted)}
+.nbadge{background:#d33;color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-left:4px}
+.ptabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
+.ptab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:12px 6px;min-height:84px;border:1px solid var(--hairline);background:#fff;border-radius:var(--r-md);font:inherit;color:inherit;cursor:pointer;text-align:center}
+.ptab strong{font-weight:500;font-size:14px}
+.ptab.on{border:2px solid var(--rose-deep);background:var(--rose)}
+#saleForm .field{margin-bottom:16px}#saleForm input,#saleForm select{max-width:340px;width:100%}
+</style>
+</head>
+<body>
+<div class="adm">
+  <aside class="side"><a href="index.html" class="logo">Maison Éclat</a><span class="muted" style="font-size:12px">Admin <span id="admVer">v4.1</span> · <a class="link" href="index.html">View store</a></span>
+    <nav id="anav"></nav></aside>
+  <main class="content" id="view"></main>
+</div>
+<div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<script src="data.js?v=56"></script>
+<script src="admin.js?v=69"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+.vercel
+node_modules
+assets/gen-raw/
+.claude/settings.local.json
+*.log

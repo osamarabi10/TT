@@ -1,0 +1,11 @@
+supabase
+*.sql
+tests
+.github
+package.json
+assets/gen-raw
+preview-3d.html
+docs
+.antigravity
+.claude
+*.md

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8C6A2F"/><stop offset=".3" stop-color="#F5DFA4"/><stop offset=".55" stop-color="#B8893F"/><stop offset=".8" stop-color="#E9CE8B"/><stop offset="1" stop-color="#9C7735"/></linearGradient>
+<radialGradient id="bg" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="#1E1A12"/><stop offset=".6" stop-color="#0C0C0D"/><stop offset="1" stop-color="#050506"/></radialGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F5DFA4" stop-opacity=".35"/><stop offset="1" stop-color="#F5DFA4" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="800" height="800" fill="url(#bg)"/>
+<path d="M-40 260 C 180 120, 360 330, 840 140" fill="none" stroke="url(#g)" stroke-width="2" opacity=".55"/>
+<path d="M-40 300 C 200 170, 380 370, 840 190" fill="none" stroke="url(#g)" stroke-width="1" opacity=".3"/>
+<circle cx="400" cy="360" r="210" fill="url(#glow)"/>
+<g fill="none" stroke="url(#g)" stroke-width="3" stroke-linejoin="round">
+<path d="M300 300 L340 250 L460 250 L500 300 L400 440 Z"/>
+<path d="M300 300 H500 M340 250 L370 300 L400 250 L430 300 L460 250 M370 300 L400 440 L430 300"/>
+</g>
+<text x="400" y="560" text-anchor="middle" font-family="Cinzel,Cormorant Garamond,serif" font-size="58" letter-spacing="10" fill="url(#g)">MAISON ÉCLAT</text>
+<path d="M230 600 H330 M470 600 H570" stroke="url(#g)" stroke-width="1.5"/>
+<text x="400" y="607" text-anchor="middle" font-family="Cinzel,serif" font-size="18" letter-spacing="8" fill="#D9B872">MOISSANITE</text>
+</svg>

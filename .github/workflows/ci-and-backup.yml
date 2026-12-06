@@ -1,0 +1,64 @@
+name: CI Tests & Nightly Database Backup
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Automated Unit & Integrity Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run Maison Éclat test suite
+        run: node --test tests/eclat.test.mjs
+
+  backup:
+    name: Automated Supabase Backup
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - name: Export all Maison Éclat tables to JSON
+        if: env.SUPABASE_URL != '' && env.SUPABASE_SERVICE_ROLE_KEY != ''
+        run: |
+          node -e '
+            const url = process.env.SUPABASE_URL;
+            const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+            const tables = ["products","customers","orders","promos","gift_cards","inventory_batches","subscribers","messages","settings","admins","audit_log"];
+            const fs = require("node:fs");
+            (async () => {
+              const out = { exportedAt: new Date().toISOString(), project: "Maison Éclat" };
+              for (const t of tables) {
+                const rows = [];
+                for (let from = 0; ; from += 1000) {
+                  const res = await fetch(`${url}/rest/v1/${t}?select=*`, {
+                    headers: { apikey: key, Authorization: `Bearer ${key}`, Range: `${from}-${from + 999}` }
+                  });
+                  if (!res.ok) break;
+                  const page = await res.json();
+                  rows.push(...page);
+                  if (page.length < 1000) break;
+                }
+                out[t] = rows;
+              }
+              fs.writeFileSync("eclat-backup.json", JSON.stringify(out, null, 2));
+              console.log("Backup complete:", Object.fromEntries(tables.map(t => [t, out[t].length])));
+            })();
+          '
+      - name: Upload Backup Artifact (Retained 90 Days)
+        if: env.SUPABASE_URL != '' && env.SUPABASE_SERVICE_ROLE_KEY != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: eclat-backup-${{ github.run_id }}
+          path: eclat-backup.json
+          retention-days: 90
