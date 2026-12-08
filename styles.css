@@ -287,6 +287,11 @@ html[dir=rtl] .track-steps li:not(:last-child)::after{left:auto;right:50%}
 /* header "Track order" button next to the cart */
 .icon-btn[hidden]{display:none}
 [hidden]{display:none!important} /* the hidden attribute must always hide (badges, track button) */
+/* form fields on the dark theme: the browser default is white, which clashes with the black page */
+body:not(.is-admin) input:not([type=checkbox]):not([type=radio]):not([type=range]),body:not(.is-admin) select,body:not(.is-admin) textarea{background:#0F0F0F;color:var(--ink);border:1px solid #3A3123}
+body:not(.is-admin) input::placeholder,body:not(.is-admin) textarea::placeholder{color:#7D7566;opacity:1}
+input[type=checkbox],input[type=radio]{accent-color:#C6A15B}
+select option{background:#111;color:var(--ink)}
 .trk-btn .lbl{display:none}
 @media(min-width:800px){.trk-btn{width:auto;padding:0 10px;gap:6px}.trk-btn .lbl{display:inline;font:500 13px var(--sans);color:var(--ink)}}
 /* phones: the header now holds six buttons, so keep the logo centred in the space that is left */

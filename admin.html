@@ -13,8 +13,10 @@
 <meta name="robots" content="noindex,nofollow">
 <title>MONCLLÉRA Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Jost:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=14">
+<link rel="stylesheet" href="styles.css?v=76">
 <style>
+/* admin is a light workspace: override the storefront's dark theme tokens so panels and text stay readable */
+:root{--ivory:#FAF6F0;--pearl:#F2EBE1;--ink:#2E2A26;--ink-muted:#6B635B;--hairline:#E2D9CC;--brand:#7A5C2E;--gold:#B8955A;--gold-ink:#7A5C2E;--sage-deep:#7A5C2E;--rose-deep:#7A5C2E;--on-brand:#fff}
 body{background:var(--ivory)}
 .adm{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh}
 .side{min-width:0}
@@ -109,7 +111,7 @@ td input[type=number]{width:90px}
 #saleForm .field{margin-bottom:16px}#saleForm input,#saleForm select{max-width:340px;width:100%}
 </style>
 </head>
-<body>
+<body class="is-admin">
 <div class="adm">
   <aside class="side"><a href="index.html" class="logo">MONCLLÉRA</a><span class="muted" style="font-size:12px">Admin <span id="admVer">v4.1</span> · <a class="link" href="index.html">View store</a></span>
     <nav id="anav"></nav></aside>
