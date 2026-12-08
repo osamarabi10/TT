@@ -388,6 +388,25 @@ footer.site{background:#060606;color:var(--ink-muted)}
 @keyframes cfIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(max-width:959px){.cf-subs{flex-direction:row;flex-wrap:wrap;gap:8px;margin-bottom:18px}.cf-subs button{padding:8px 14px;border:1px solid rgba(198,161,91,.4)}.cf-subs button::before{display:none}.cf-subs button.on,.cf-subs button:hover{padding-left:14px;background:rgba(198,161,91,.15)}}
 @media(prefers-reduced-motion:reduce){.cf-img,.cf-grid .card{transition:none;animation:none}}
+/* ---- phones: full-size touch targets, no iOS zoom, nothing bleeds past the screen edge ---- */
+@media(max-width:700px){
+  input,select,textarea{font-size:16px}
+  select{min-height:44px}
+  .cf-hero,.catfeat,.cat{overflow:hidden}
+  .chips>*{min-height:40px;display:inline-flex;align-items:center;flex:none}
+  .band input{min-height:48px}
+  .foot-grid a{padding:11px 0}
+  .to-top{width:48px;height:48px}
+}
+/* ---- very small phones (e.g. 320px): header must fit on one line ---- */
+@media(max-width:360px){
+  .bar{gap:0;padding-left:8px;padding-right:8px}
+  .bar .logo{font-size:15px;letter-spacing:.06em;padding-left:.06em}
+  .icons{gap:0}
+  .icons .icon-btn{width:28px}
+  .menu-btn{width:28px}
+  .lang-btn{font-size:11px;letter-spacing:.02em}
+}
 .cf-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.15) 60%,rgba(0,0,0,0));pointer-events:none}
 .cf-cap{position:absolute;left:32px;bottom:30px;z-index:1}
 .cf-cap h2{font-family:var(--display);font-weight:300;font-size:64px;line-height:1;color:#F3EAD7;margin-bottom:22px}
