@@ -1,4 +1,4 @@
-/* Maison Éclat admin: shows order notifications even when the app is closed.
+/* MONCLLÉRA admin: shows order notifications even when the app is closed.
    This file only handles notifications. It never caches or changes any page. */
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
@@ -6,7 +6,7 @@ self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('push',e=>{
   let d={};
   try{d=e.data?e.data.json():{}}catch(x){d={body:e.data?e.data.text():''}}
-  e.waitUntil(self.registration.showNotification(d.title||'Maison Éclat',{
+  e.waitUntil(self.registration.showNotification(d.title||'MONCLLÉRA',{
     body:d.body||'',
     icon:'/assets/icon-192.png',
     badge:'/assets/icon-192.png',

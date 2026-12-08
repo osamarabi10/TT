@@ -1,4 +1,4 @@
-// Maison Éclat "push" function: sends a phone notification to every admin device when an online order arrives.
+// MONCLLÉRA "push" function: sends a phone notification to every admin device when an online order arrives.
 // Called by a database trigger (header x-eclat-secret) and by the admin page ("send test alert").
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
       if (!adm) return json(req, { error: "not an admin" }, 403);
       const { data: sub } = await db.from("push_subscriptions").select("*").eq("endpoint", String(body.endpoint ?? "")).maybeSingle();
       if (!sub) return json(req, { error: "this device is not registered" }, 404);
-      const r = await send(sub, JSON.stringify({ title: "✅ Maison Éclat alerts are on", body: "You will get a notification like this for every new online order.", url: "/admin.html#orders", tag: "eclat-test" }));
+      const r = await send(sub, JSON.stringify({ title: "✅ MONCLLÉRA alerts are on", body: "You will get a notification like this for every new online order.", url: "/admin.html#orders", tag: "eclat-test" }));
       return json(req, { result: r });
     }
 
@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
     const money = Number(body.total);
     const text = `#${body.id ?? ""}${isFinite(money) ? " · $" + money : ""}${body.zone ? " · " + body.zone : ""}`;
     const { data: subs } = await db.from("push_subscriptions").select("*");
-    const payload = JSON.stringify({ title: "🛍️ New Maison Éclat order", body: text, url: "/admin.html#orders", tag: "eclat-order-" + (body.id ?? Date.now()) });
+    const payload = JSON.stringify({ title: "🛍️ New MONCLLÉRA order", body: text, url: "/admin.html#orders", tag: "eclat-order-" + (body.id ?? Date.now()) });
     const results = await Promise.all((subs ?? []).map((s) => send(s, payload)));
     return json(req, { sent: results.filter((r) => r === "sent").length, gone: results.filter((r) => r === "gone").length, failed: results.filter((r) => r === "failed").length });
   } catch (e) {

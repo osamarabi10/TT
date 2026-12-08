@@ -12,7 +12,7 @@ let promo=null,gift=null;
 const WL='eclat_wish';let wish=[];try{wish=JSON.parse(localStorage.getItem(WL))||[]}catch(e){}
 const isWish=id=>wish.includes(id);
 function toggleWish(id){wish=isWish(id)?wish.filter(x=>x!==id):[...wish,id];try{localStorage.setItem(WL,JSON.stringify(wish))}catch(e){};wishCount();
-  document.querySelectorAll(`[data-wish="${id}"]`).forEach(b=>{b.classList.toggle('on',isWish(id));b.setAttribute('aria-pressed',isWish(id))});toast(isWish(id)?'Saved to your wishlist':'Removed from wishlist')}
+  document.querySelectorAll(`[data-wish="${id}"]`).forEach(b=>{b.classList.toggle('on',isWish(id));b.setAttribute('aria-pressed',isWish(id));const sp=b.querySelector('span');if(sp&&b.classList.contains('fav-btn'))sp.textContent=isWish(id)?'In favorites':'Add to favorites'});toast(isWish(id)?'Saved to your wishlist':'Removed from wishlist')}
 function wishCount(){const c=$('#wishCount');if(!c)return;const n=wish.filter(id=>product(id)).length;rollNum(c,n);c.hidden=!n}
 const heart=`<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>`;
 let orderKey='';
@@ -42,7 +42,7 @@ function addToCart(id,qty=1,extra,opt){
 }
 function lines(){
   return cart.map(l=>{
-    if(l.gift)return {...l,name:'Maison Éclat Gift Card',price:l.amount,pic:giftArt()};
+    if(l.gift)return {...l,name:'MONCLLÉRA Gift Card',price:l.amount,pic:giftArt()};
     const p=product(l.productId);if(!p)return null;
     return {...l,name:p.name+(l.option?' — '+l.option:''),price:effPrice(p),pic:img(p),stock:avail(p,l.option)};
   }).filter(Boolean);
@@ -61,7 +61,7 @@ function totals(){
   const giftUsed=gift?Math.min(+gift.balance||0,total):0;
   return {ls,subtotal,discount:Math.round(discount),shipping,codFee,needZone:zones.length>0&&!z,total,promoShort,giftUsed,due:total-giftUsed};
 }
-function giftArt(){const c=content();if(c.giftImage)return `<img src="${esc(c.giftImage)}" alt="${esc(c.giftTitle||'Maison Éclat Gift Card')}" style="width:100%;height:100%;object-fit:cover;display:block">`;const bg=c.giftColor||'#0B0B0B',fg='#D4B373';return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Maison Éclat Gift Card"><rect width="200" height="200" fill="${esc(bg)}"/><rect x="14" y="14" width="172" height="172" rx="10" fill="none" stroke="#B8955A" stroke-width="1.2" opacity=".75"/><text x="100" y="96" text-anchor="middle" font-family="Cinzel,Didot,serif" font-size="17" letter-spacing="4" fill="${fg}">Maison Éclat</text><text x="100" y="120" text-anchor="middle" font-family="sans-serif" font-size="9" letter-spacing="3" fill="${fg}" opacity=".75">GIFT CARD</text></svg>`}
+function giftArt(){const c=content();if(c.giftImage)return `<img src="${esc(c.giftImage)}" alt="${esc(c.giftTitle||'MONCLLÉRA Gift Card')}" style="width:100%;height:100%;object-fit:cover;display:block">`;const bg=c.giftColor||'#0B0B0B',fg='#D4B373';return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MONCLLÉRA Gift Card"><rect width="200" height="200" fill="${esc(bg)}"/><rect x="14" y="14" width="172" height="172" rx="10" fill="none" stroke="#B8955A" stroke-width="1.2" opacity=".75"/><text x="100" y="96" text-anchor="middle" font-family="Cinzel,Didot,serif" font-size="17" letter-spacing="4" fill="${fg}">MONCLLÉRA</text><text x="100" y="120" text-anchor="middle" font-family="sans-serif" font-size="9" letter-spacing="3" fill="${fg}" opacity=".75">GIFT CARD</text></svg>`}
 /* animated numbers: the digit rolls up when it grows and down when it shrinks */
 function rollNum(el,n){if(!el)return;const old=+el.textContent||0;n=+n;if(old===n&&el.dataset.rolled)return;el.dataset.rolled=1;el.textContent=n;
   el.classList.remove('roll-up','roll-down','pop');void el.offsetWidth;el.classList.add(n>=old?'roll-up':'roll-down');if(n>old)el.classList.add('pop')}
@@ -103,7 +103,7 @@ function buildChrome(){
   const NAV=[['#/','Home'],['#/sale','Sale'],['#/shop/all','Shop All'],...CATEGORIES.map(c=>['#/shop/'+c.id,esc(c.name)]),['#/new','New Arrivals'],['#/best','Best Sellers'],...(trackOn?[['#/track','Track Order']]:[])];
   $('#mainNav').innerHTML=NAV.filter(x=>x[0]!=='#/track').map(([h,t])=>`<a href="${h}" ${t==='Sale'?'class="sale"':''}>${t}</a>`).join('');
   $('#menuList').innerHTML=NAV.map(([h,t])=>`<a href="${h}" ${t==='Sale'?'class="sale" ':''}data-close><span>${t}</span><span class="arr" aria-hidden="true">→</span></a>`).join('')+
-    `<a href="#/gift-card" data-close><span>Gift Card</span><span class="arr" aria-hidden="true">→</span></a><div class="small" style="padding-top:16px"><a href="#/about" data-close>About Maison Éclat</a><a href="#/care" data-close>Jewelry Care Guide</a><a href="#/contact" data-close>Contact Us</a>${fbOn?'<a href="#/feedback" data-close>Feedback</a>':''}<a href="#/shipping" data-close>Shipping &amp; Delivery</a><a href="#/returns" data-close>Returns &amp; Refunds</a><a href="#/terms" data-close>Terms of Sale</a><a href="#/privacy" data-close>Privacy Policy</a></div>`;
+    `<a href="#/gift-card" data-close><span>Gift Card</span><span class="arr" aria-hidden="true">→</span></a><div class="small" style="padding-top:16px"><a href="#/about" data-close>About MONCLLÉRA</a><a href="#/care" data-close>Jewelry Care Guide</a><a href="#/contact" data-close>Contact Us</a>${fbOn?'<a href="#/feedback" data-close>Feedback</a>':''}<a href="#/shipping" data-close>Shipping &amp; Delivery</a><a href="#/returns" data-close>Returns &amp; Refunds</a><a href="#/terms" data-close>Terms of Sale</a><a href="#/privacy" data-close>Privacy Policy</a></div>`;
   const c=content(),s=db().settings;
   $('#announce').textContent=s.announcement;
   const ff=$('#fbFoot');if(ff)ff.hidden=!fbOn;const tf=$('#trkFoot');if(tf)tf.hidden=!trackOn;const tb=$('#trkBtn');if(tb)tb.hidden=!trackOn;
@@ -115,7 +115,7 @@ const handleUrl=(v,base)=>!v?'':/^https?:/.test(v)?v:base+v.replace(/^@/,'');
 function socials(){const c=content(),s=db().settings;return [['Instagram',handleUrl(c.instagram,'https://instagram.com/')],['TikTok',handleUrl(c.tiktok,'https://tiktok.com/@')],['WhatsApp',s.whatsapp?'https://wa.me/'+s.whatsapp:'']].filter(x=>x[1])}
 $('#yr').textContent=new Date().getFullYear();
 $('#newsForm').onsubmit=async e=>{e.preventDefault();const f=e.target;
-  try{await L.subscribe(f[0].value.trim());f.reset();toast('Welcome to the Maison Éclat circle')}catch(err){toast('Could not sign up — please try again')}};
+  try{await L.subscribe(f[0].value.trim());f.reset();toast('Welcome to the MONCLLÉRA circle')}catch(err){toast('Could not sign up — please try again')}};
 
 /* ---------- pieces ---------- */
 const visible=()=>db().products.filter(p=>!p.hidden);
@@ -139,7 +139,7 @@ function catFeature(k,i){
     <div class="cf-hero">${rImg(pic,'(min-width:960px) 40vw, 100vw',`class="cf-img on" alt="${esc(k.name)}" loading="lazy" decoding="async"`)}<img class="cf-img" alt="" aria-hidden="true" decoding="async">
       <div class="cf-pv" aria-hidden="true"></div><div class="cf-cap"><h2>${esc(k.name)}</h2>
         ${subs.length?`<ul class="cf-subs" role="list"><li><button type="button" class="on" data-sub="" data-cat="${esc(k.id)}" data-img="${esc(pic)}" aria-pressed="true">All ${esc(lc)}</button></li>${subs.map(sb=>`<li><button type="button" data-sub="${esc(sb.q)}" data-cat="${esc(k.id)}" data-img="${esc(sb.img||pic)}" aria-pressed="false">${esc(sb.name)}</button></li>`).join('')}</ul>`:''}
-        <p class="cf-hint">Hover a piece to preview it here · click the image to open it</p></div></div>
+        </div></div>
     <div class="cf-grid" aria-live="polite">${items.map(card).join('')}</div></section>`}
 /* banner swap: cross-fade between two stacked images so there is never a blank frame */
 function cfShow(btn,commit){
@@ -227,9 +227,9 @@ function pdp(id){
       ${n>1?`<div class="thumbs">${p.images.map((s,i)=>`<button data-i="${i}" class="${i?'':'on'}"><img src="${s}" alt=""></button>`).join('')}</div>`:''}</div>
     <div>
       <a class="eyebrow" href="#/shop/${p.category}">${cat?cat.name:''}</a>
-      <div class="pdp-title"><h1>${esc(p.name)}</h1><button type="button" class="pdp-heart wish ${isWish(p.id)?'on':''}" data-wish="${p.id}" aria-pressed="${isWish(p.id)}" aria-label="Add to favorites">${heart}</button></div>
+      <h1>${esc(p.name)}</h1>
       <div class="price">${sale?`<span class="now">${money(p.salePrice)}</span><s>${money(p.price)}</s>`:money(p.price)}</div>
-      <p class="muted">${esc(p.description)}</p>
+      <p class="vat-note">Price includes VAT</p><p class="muted">${esc(p.description)}</p>
       ${hasOpts(p)?`<div style="margin-top:16px"><span class="muted" style="font-size:13px">${esc(p.optionLabel||'Choose')}</span><div class="chips" id="opts" style="margin:6px 0 0">${p.options.map(o=>`<button type="button" class="chip" data-opt="${esc(o.name)}" ${+o.stock>0?'':'disabled style="opacity:.4;text-decoration:line-through"'}>${esc(o.name)}</button>`).join('')}</div></div>`:''}
       <div class="stock" id="stockLine">${stockText(hasOpts(p)?null:p.stock,hasOpts(p)&&pStock(p)>0)}</div>
       <div class="sticky-buy" style="margin-top:20px">
@@ -237,7 +237,7 @@ function pdp(id){
         <button class="btn ghost" style="flex:1" id="addBtn" ${pStock(p)<=0?'disabled':''}>${pStock(p)<=0?'Sold out':'Add to bag'}</button>
       </div>
       <button class="btn block buy-now" id="buyBtn" ${pStock(p)<=0?'disabled':''}>Buy now</button>
-      <div class="row-actions"><button type="button" class="ghost" data-wish="${p.id}" aria-pressed="${isWish(p.id)}">${heart}<span>${t('Save')}</span></button><button type="button" class="ghost" id="shareBtn"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg><span>${t('Share')}</span></button>${db().settings.whatsapp?`<a class="ghost" target="_blank" rel="noopener" href="https://wa.me/${esc(db().settings.whatsapp)}?text=${encodeURIComponent('Hi Maison Éclat! I’d love to know more about this piece: '+p.name+' '+location.href+' Could you help me, please?')}"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1112 20a8 8 0 01-4-1z"/></svg><span>${t('Ask us')}</span></a>`:''}</div>
+      <div class="row-actions"><button type="button" class="ghost fav-btn ${isWish(p.id)?'on':''}" data-wish="${p.id}" aria-pressed="${isWish(p.id)}">${heart}<span>${isWish(p.id)?'In favorites':'Add to favorites'}</span></button><button type="button" class="ghost" id="shareBtn"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg><span>${t('Share')}</span></button>${db().settings.whatsapp?`<a class="ghost" target="_blank" rel="noopener" href="https://wa.me/${esc(db().settings.whatsapp)}?text=${encodeURIComponent('Hi MONCLLÉRA! I’d love to know more about this piece: '+p.name+' '+location.href+' Could you help me, please?')}"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1112 20a8 8 0 01-4-1z"/></svg><span>${t('Ask us')}</span></a>`:''}</div>
       <ul class="feats">${linesOf(content().productFeatures).map(l=>`<li>${esc(l)}</li>`).join('')}<li><span>See the <a class="link" href="#/care">Jewelry Care Guide</a></span></li></ul>
     </div></div>
     ${related.length?`<section style="padding-bottom:96px"><div class="sec-head"><h2>You may also love</h2></div>${grid(related)}</section>`:''}</div>`;
@@ -283,7 +283,7 @@ let lastOrder=null;
 /* WhatsApp invoice: the customer sends their order to the store's WhatsApp number (Settings → WhatsApp number). */
 function waLink(o,t,fd){
   const num=String(db().settings.whatsapp||'').replace(/\D/g,'');if(!num)return '';
-  const L=[`*Maison Éclat — Order ${o.id}*`,'',
+  const L=[`*MONCLLÉRA — Order ${o.id}*`,'',
     ...t.ls.map(l=>`• ${l.name} × ${l.qty} — ${money(l.price*l.qty)}`),'',
     `Subtotal: ${money(t.subtotal)}`,
     t.discount?`Discount${promo?' ('+promo.code+')':''}: −${money(t.discount)}`:null,
@@ -316,7 +316,7 @@ function giftCard(){
   const cardVis=c.giftImage
     ?`<div class="gift-visual" style="position:relative;padding:0;overflow:hidden;background:var(--pearl)"><img src="${esc(c.giftImage)}" alt="${esc(c.giftTitle||'Gift Card')}" style="width:100%;height:100%;object-fit:cover;display:block"><div id="gcShow" style="position:absolute;left:12px;bottom:12px;font-family:var(--display);font-size:20px;line-height:1;background:rgba(250,246,240,.92);color:var(--ink);padding:5px 12px;border-radius:999px">${money(defAmt)}</div></div>`
     :`<div class="gift-visual" style="background:${esc(bg)};color:${fg};justify-content:flex-end"><div style="font-family:var(--display);font-size:32px" id="gcShow">${money(defAmt)}</div></div>`;
-  return `<div class="wrap"><div class="page-head"><span class="eyebrow">${esc(c.giftEyebrow||'The perfect gift')}</span><h1>${esc(c.giftTitle||'Maison Éclat Gift Card')}</h1><p class="muted">${esc(c.giftSubtitle||'Let them choose their own special touch.')}</p></div>
+  return `<div class="wrap"><div class="page-head"><span class="eyebrow">${esc(c.giftEyebrow||'The perfect gift')}</span><h1>${esc(c.giftTitle||'MONCLLÉRA Gift Card')}</h1><p class="muted">${esc(c.giftSubtitle||'Let them choose their own special touch.')}</p></div>
    <div class="split" style="align-items:start;padding-bottom:96px">
     ${cardVis}
     <form id="gcForm">
@@ -325,10 +325,10 @@ function giftCard(){
       <div class="two"><div class="field"><label for="g-to">To</label><input id="g-to" name="to" required></div><div class="field"><label for="g-from">From</label><input id="g-from" name="from" required></div></div>
       <div class="field"><label for="g-msg">Message for the card (optional)</label><textarea id="g-msg" name="message" rows="3"></textarea></div>
       <button class="btn block">Add gift card to bag</button>
-      <p class="muted" style="font-size:13px">${esc(c.giftNote||'A real Maison Éclat gift card, beautifully packed, delivered with your order like any piece. Valid for one year from the purchase date.')}</p>
+      <p class="muted" style="font-size:13px">${esc(c.giftNote||'A real MONCLLÉRA gift card, beautifully packed, delivered with your order like any piece. Valid for one year from the purchase date.')}</p>
     </form></div></div>`;
 }
-const about=()=>`<div class="wrap"><div class="page-head"><span class="eyebrow">Our story</span><h1>About Maison Éclat</h1></div>
+const about=()=>`<div class="wrap"><div class="page-head"><span class="eyebrow">Our story</span><h1>About MONCLLÉRA</h1></div>
   <div class="split" style="padding-bottom:64px"><div class="art-box" style="background:var(--sage);display:flex;align-items:center;justify-content:center;overflow:hidden">${content().aboutImage?`<img src="${esc(content().aboutImage)}" alt="" style="width:100%;height:100%;object-fit:cover">`:`<svg viewBox="0 0 200 250" width="70%"><circle cx="82" cy="125" r="44" fill="none" stroke="#FAF6F0" stroke-width="2"/><circle cx="118" cy="125" r="44" fill="none" stroke="#B8955A" stroke-width="3"/></svg>`}</div>
   <div><h2 style="font-size:34px;line-height:40px;margin-bottom:12px">${esc(content().aboutTitle)}</h2>${paras(content().aboutText)}</div></div>
   <div class="values" style="padding-bottom:96px">
@@ -339,7 +339,7 @@ const care=()=>`<div class="wrap"><div class="page-head"><span class="eyebrow">K
    <div><h3 style="font-size:22px">Shower-friendly, not swim-ready</h3><p class="muted">Enjoy your pieces while showering, but remove them before swimming in the sea or chlorinated pools. Always rinse with fresh water and pat dry after exposure to water.</p></div>
    <div><h3 style="font-size:22px">Last on, first off</h3><p class="muted">Put jewelry on after perfume, lotion and hairspray have dried. Chemicals can affect the finish over time.</p></div>
    <div><h3 style="font-size:22px">Clean gently</h3><p class="muted">Wipe with a soft, lint-free cloth. For a deeper clean, use mild soap and warm water. Avoid abrasive polish or brushes.</p></div>
-   <div><h3 style="font-size:22px">Store separately</h3><p class="muted">Keep each piece in its Maison Éclat pouch to prevent chains from tangling and surfaces from scratching.</p></div>
+   <div><h3 style="font-size:22px">Store separately</h3><p class="muted">Keep each piece in its MONCLLÉRA pouch to prevent chains from tangling and surfaces from scratching.</p></div>
    <div><h3 style="font-size:22px">Avoid harsh contact</h3><p class="muted">Remove your pieces before heavy workouts, household cleaning, or activities that could cause knocks or bending.</p></div>
    <div><h3 style="font-size:22px">Need help?</h3><p class="muted">Questions about your piece or our color guarantee? <a class="link" href="#/contact">Contact us</a>.</p></div></div></div>`;
 const contact=()=>`<div class="wrap"><div class="page-head"><span class="eyebrow">We'd love to hear from you</span><h1>Contact Us</h1></div>
@@ -355,14 +355,17 @@ const contact=()=>`<div class="wrap"><div class="page-head"><span class="eyebrow
 /* ---------- policy pages: Returns, Shipping, Terms, Privacy. Text is edited in the back office; a blank line starts a new section ---------- */
 const PRIVACY_PLUS=[["Your device", "Your shopping bag, wishlist and language choice are saved in your browser, on your own device, so the website can remember them. We do not use advertising or tracking cookies."], ["Feedback", "If you send feedback, your name, rating and message are shown on this website once we approve them. Please do not write personal contact details in your message."], ["Where your data is stored", "Your order details are stored with our database provider, Supabase, on secure servers that may be outside Israel. We only share what is needed to run the shop and deliver your order."]];
 const policyBlocks=txt=>String(txt||'').split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean);
-function policyHtml(eyebrow,title,blocks){const wa=db().settings.whatsapp;
-  return `<div class="wrap narrow"><div class="page-head"><span class="eyebrow">${t(eyebrow)}</span><h1>${esc(title)}</h1></div>
+/* policy pages open in Hebrew by default; the switch on the page changes it (stored on this device) */
+const polHe=()=>{try{return localStorage.getItem('eclat_pol')!=='en'}catch(e){return true}};
+const polSwitch=()=>`<div class="pol-lang" role="group" aria-label="Language"><button type="button" data-pl="he" class="${polHe()?'on':''}" lang="he">עברית</button><button type="button" data-pl="en" class="${polHe()?'':'on'}">English</button></div>`;
+function policyHtml(eyebrow,title,blocks){const wa=db().settings.whatsapp;const he=polHe();
+  return `<div class="wrap narrow"${he?' dir="rtl" lang="he"':''}>${polSwitch()}<div class="page-head"><span class="eyebrow">${esc(eyebrow)}</span><h1>${esc(title)}</h1></div>
    <div style="padding-bottom:96px">${blocks.map(b=>{const [first,...rest]=b.split('\n');return rest.length&&first.length<60?`<h3 style="font-size:22px;margin:24px 0 8px">${esc(first)}</h3><p class="muted">${esc(rest.join(' '))}</p>`:`<p class="muted">${esc(b).replace(/\n/g,'<br>')}</p>`}).join('')}
    ${wa?`<p><a class="btn ghost" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">Message us on WhatsApp</a></p>`:''}</div></div>`}
-function privacy(){const c=content(),blocks=policyBlocks(c.privacyText),have=blocks.map(b=>b.split('\n')[0].trim().toLowerCase());
+function privacy(){const c=content();if(polHe()&&window.ECLAT_HE)return policyHtml(ECLAT_HE.privacy.eyebrow,ECLAT_HE.privacy.title,policyBlocks(ECLAT_HE.privacy.text));const blocks=policyBlocks(c.privacyText),have=blocks.map(b=>b.split('\n')[0].trim().toLowerCase());
   PRIVACY_PLUS.forEach(([h,p])=>{if(!have.includes(h.toLowerCase()))blocks.push(h+'\n'+p)});
   return policyHtml('Your data',c.privacyTitle||'Privacy Policy',blocks)}
-function policyPage(kind){const c=content(),M={returns:['Peace of mind','returnsTitle','returnsText','Returns & Refunds'],shipping:['Delivery','shippingTitle','shippingText','Shipping & Delivery'],terms:['The small print','termsTitle','termsText','Terms of Sale']}[kind];
+function policyPage(kind){const c=content();const HEK={returns:"returns",shipping:"shipping",terms:"terms",accessibility:"accessibility"}[kind];if(polHe()&&window.ECLAT_HE&&ECLAT_HE[HEK])return policyHtml(ECLAT_HE[HEK].eyebrow,ECLAT_HE[HEK].title,policyBlocks(ECLAT_HE[HEK].text));const M={returns:['Peace of mind','returnsTitle','returnsText','Returns & Refunds'],shipping:['Delivery','shippingTitle','shippingText','Shipping & Delivery'],terms:['The small print','termsTitle','termsText','Terms of Sale'],accessibility:['Accessibility','accessibilityTitle','accessibilityText','Accessibility Statement']}[kind];
   return policyHtml(M[0],c[M[1]]||M[3],policyBlocks(c[M[2]]))}
 function orderDone(id){const o=lastOrder&&lastOrder.id===id?lastOrder:null;
   return `<div class="wrap narrow empty"><span class="eyebrow">Thank you</span><h1 style="font-size:40px;color:var(--ink);margin:12px 0">Your order is placed</h1>
@@ -398,7 +401,7 @@ function waFloat(a){let b=$('#waFloat');const n=db().settings.whatsapp;
   if(!n||a==='checkout'||a==='order'){if(b)b.remove();return}
   if(!b){b=document.createElement('a');b.id='waFloat';b.className='wa-float';b.target='_blank';b.rel='noopener';b.setAttribute('aria-label','Chat with us on WhatsApp');b.innerHTML=WA_ICON;document.body.appendChild(b)}
   const p=a==='product'?product(location.hash.split('/')[2]):null;
-  b.classList.toggle('up',a==='product');b.href='https://wa.me/'+n+'?text='+encodeURIComponent(p?'Hi Maison Éclat! I’d love to know more about this piece: '+p.name+' '+location.href+' Could you help me, please?':'Hi Maison Éclat! I’d love to know more about your collection. Could you help me, please?')}
+  b.classList.toggle('up',a==='product');b.href='https://wa.me/'+n+'?text='+encodeURIComponent(p?'Hi MONCLLÉRA! I’d love to know more about this piece: '+p.name+' '+location.href+' Could you help me, please?':'Hi MONCLLÉRA! I’d love to know more about your collection. Could you help me, please?')}
 
 /* ---------- hero pictures: the big picture above the headline slides through the owner's pictures ---------- */
 /* responsive images: generated sets live in assets/img/<name>-<width>.webp */
@@ -409,7 +412,7 @@ const rSet=u=>isSet(u)?(IMGW[u.split('/').pop()]||IMG_DEF).map(w=>`${u}-${w}.web
 const rImg=(u,sizes,extra='')=>`<img src="${esc(rSrc(u))}"${isSet(u)?` srcset="${rSet(u)}" sizes="${sizes}"`:''} ${extra}>`;
 const CAT_PHOTO={rings:'assets/img/rings',bracelets:'assets/img/bracelets',necklaces:'assets/img/necklaces'};
 function heroSlides(c){
-  const main=rImg(c.heroImage||'assets/img/hero','100vw',`alt="${c.heroImage?'':'Maison Éclat moissanite ring'}" fetchpriority="high" style="width:100%;height:100%;object-fit:cover"`);
+  const main=rImg(c.heroImage||'assets/img/hero','100vw',`alt="${c.heroImage?'':'MONCLLÉRA moissanite ring'}" fetchpriority="high" style="width:100%;height:100%;object-fit:cover"`);
   const it=((db().settings.strip)||[]).filter(x=>x&&x.active!==false&&x.image);
   if(!it.length)return `<div class="hero-art">${main}</div>`;
   const one=x=>{const inner=`<img src="${esc(x.image)}" alt="${esc(x.caption||'')}" draggable="false" style="width:100%;height:100%;object-fit:cover">${x.caption?`<span class="slide-cap">${esc(x.caption)}</span>`:''}`;
@@ -431,7 +434,7 @@ function heroRun(){clearInterval(heroT);const el=$('#slides');if(!el)return;cons
    then Gift Card, About, Care Guide, Contact (and Feedback when it is on).
    On a product page they move to the previous / next piece of the same category. */
 function pageSeq(){
-  const q=[['#/','Home'],['#/sale','Sale'],['#/shop/all','Shop All'],...CATEGORIES.map(c=>['#/shop/'+c.id,c.name]),['#/new','New Arrivals'],['#/best','Best Sellers'],['#/gift-card','Gift Card'],['#/about','About Maison Éclat'],['#/care','Jewelry Care Guide'],['#/contact','Contact Us']];
+  const q=[['#/','Home'],['#/sale','Sale'],['#/shop/all','Shop All'],...CATEGORIES.map(c=>['#/shop/'+c.id,c.name]),['#/new','New Arrivals'],['#/best','Best Sellers'],['#/gift-card','Gift Card'],['#/about','About MONCLLÉRA'],['#/care','Jewelry Care Guide'],['#/contact','Contact Us']];
   if(trackOn)q.push(['#/track','Track My Order']);if(fbOn)q.push(['#/feedback','Feedback']);q.push(['#/shipping','Shipping & Delivery'],['#/returns','Returns & Refunds'],['#/terms','Terms of Sale'],['#/privacy','Privacy Policy']);return q}
 const sortList=list=>[...list].sort((a,b)=>sortBy==='low'?effPrice(a)-effPrice(b):sortBy==='high'?effPrice(b)-effPrice(a):sortBy==='new'?b.created-a.created:(b.best-a.best));
 function pageNavInit(){const b=$('#navBack'),f=$('#navFwd');if(!b||!f)return;
@@ -466,7 +469,7 @@ function fbBoardHtml(){const l=fbList();
   return `<div class="fb-sum"><strong>${avg.toFixed(1)}</strong>${stars(avg)}<span class="muted">${l.length} ${t(l.length===1?'review':'reviews')}</span></div><div class="fb-stack">${l.map(fbCard).join('')}</div>`}
 function feedbackPage(){
   if(!fbOn)return `<div class="wrap empty"><p>${t('Feedback is not available right now.')}</p><a class="btn" href="#/">${t('Home')}</a></div>`;
-  return `<div class="wrap"><div class="page-head"><span class="eyebrow">${t('Your voice')}</span><h1>${t('Customer feedback')}</h1><p class="muted">${t('Tell us about your Maison Éclat experience. We read every message.')}</p></div>
+  return `<div class="wrap"><div class="page-head"><span class="eyebrow">${t('Your voice')}</span><h1>${t('Customer feedback')}</h1><p class="muted">${t('Tell us about your MONCLLÉRA experience. We read every message.')}</p></div>
    <div class="split" style="align-items:start;padding-bottom:96px">
     <form id="fbForm" novalidate>
      <h2 style="font-size:26px;margin:0 0 12px">${t('Share your feedback')}</h2>
@@ -503,7 +506,7 @@ function trackPage(id){
   if(!trackOn)return `<div class="wrap empty"><p>${t('Order tracking is not available right now.')}</p><a class="btn" href="#/">${t('Home')}</a></div>`;
   return `<div class="wrap narrow"><div class="page-head"><span class="eyebrow">${t('Your order')}</span><h1>${t('Track my order')}</h1><p class="muted">${t('Enter your order number and the phone number you used when you ordered.')}</p></div>
    <form id="trackForm" novalidate>
-    <div class="field"><label for="tk-id">${t('Order number')}</label><input id="tk-id" name="order" value="${esc(id||'')}" placeholder="LW1234" required autocapitalize="characters" autocomplete="off" maxlength="30"></div>
+    <div class="field"><label for="tk-id">${t('Order number')}</label><input id="tk-id" name="order" value="${esc(id||'')}" placeholder="ME1234" required autocapitalize="characters" autocomplete="off" maxlength="30"></div>
     <div class="field"><label for="tk-ph">${t('Phone number')}</label><input id="tk-ph" name="phone" type="tel" placeholder="70 123 456" required autocomplete="tel" maxlength="30"></div>
     <button class="btn block">${t('Check my order')}</button>
    </form><div id="trackOut" aria-live="polite"></div><div style="height:96px"></div></div>`}
@@ -518,7 +521,7 @@ function trackResult(o){
    <ul class="track-items">${(o.items||[]).map(i=>`<li><span>${esc(i.name)}${i.option?' — '+esc(i.option):''} × ${+i.qty||1}</span><span>${money((+i.price||0)*(+i.qty||1))}</span></li>`).join('')}</ul>
    ${row(t('Subtotal'),money(o.subtotal))}${+o.discount?row(t('Discount'),'−'+money(o.discount)):''}${row(t('Shipping'),+o.shipping?money(o.shipping):t('Free'))}${+o.codFee?row(t('Cash on delivery fee'),money(o.codFee)):''}${row(t('Total'),money(o.total),'total')}
    ${o.payment?`<p class="muted" style="font-size:13px"><span>${t('Payment')}</span>: <span>${esc(o.payment)}</span></p>`:''}
-   ${wa?`<p><a class="btn ghost" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent('Hi Maison Éclat! I have a question about my order '+o.id+'.')}" target="_blank" rel="noopener">${t('Questions about this order?')}</a></p>`:''}</div>`}
+   ${wa?`<p><a class="btn ghost" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent('Hi MONCLLÉRA! I have a question about my order '+o.id+'.')}" target="_blank" rel="noopener">${t('Questions about this order?')}</a></p>`:''}</div>`}
 function trackBind(){const f=$('#trackForm');if(!f)return;const out=$('#trackOut');
   f.onsubmit=async e=>{e.preventDefault();const id=f.elements.order.value.trim(),ph=f.elements.phone.value.trim();
     if(id.length<3||ph.replace(/\D/g,'').length<7){out.innerHTML=`<p class="track-err">${t('Please enter your order number and phone number.')}</p>`;return}
@@ -555,7 +558,7 @@ function route(){
   let html;
   const V=visible();
   if(!a)html=home();
-  else if(a==='shop'){const c=CATEGORIES.find(c=>c.id===b);html=listing(c?c.name:'Shop All',c?'Collection':'Everything Maison Éclat',c?V.filter(p=>p.category===c.id):V,b||'all')}
+  else if(a==='shop'){const c=CATEGORIES.find(c=>c.id===b);html=listing(c?c.name:'Shop All',c?'Collection':'Everything MONCLLÉRA',c?V.filter(p=>p.category===c.id):V,b||'all')}
   else if(a==='new')html=listing('New Arrivals','Just in',V.filter(p=>p.isNew));
   else if(a==='best')html=listing('Best Sellers','Loved most',V.filter(p=>p.best));
   else if(a==='sale')html=listing('Sale','Limited time',V.filter(p=>p.salePrice&&p.salePrice<p.price));
@@ -574,9 +577,10 @@ function route(){
   else if(a==='returns')html=policyPage('returns');
   else if(a==='shipping')html=policyPage('shipping');
   else if(a==='terms')html=policyPage('terms');
+  else if(a==='accessibility')html=policyPage('accessibility');
   else html=home();
   app.innerHTML=campaignBanner(!a)+html;
-  if(a==='product'&&slideIn){slideIn=false;document.documentElement.classList.add('sliding');app.classList.remove('slide-up');void app.offsetWidth;app.classList.add('slide-up');setTimeout(()=>{app.classList.remove('slide-up');document.documentElement.classList.remove('sliding')},2300)}
+  if(a==='product'&&slideIn){slideIn=false;document.documentElement.classList.add('sliding');app.classList.remove('slide-up');void app.offsetWidth;app.classList.add('slide-up');setTimeout(()=>{app.classList.remove('slide-up');document.documentElement.classList.remove('sliding')},1400)}
   document.querySelectorAll('#mainNav a').forEach(x=>x.classList.toggle('on',x.getAttribute('href')===(location.hash&&location.hash!=='#'?location.hash:'#/')));
   bind(a,b);window.scrollTo(0,0);closeDrawers();waFloat(a);toTopRefresh();if(!a)heroRun();pageNavDraw(a,b);fbBind();trackBind();if(!a||a==='feedback'){fbPaint();fbLoad(a==='feedback')}
 }
@@ -595,7 +599,7 @@ function bind(a,b){
     let cur=0;const zm=()=>{if(Date.now()-($('#mainImg')._swiped||0)<400)return;p.images.length&&openZoom(p,cur)};$('#mainImg').onclick=zm;$('#mainImg').onkeydown=e=>{if(e.key==='Enter')zm()};
     swipe($('#mainImg'),d=>{if(p.images.length<2)return;showImg((cur+d+p.images.length)%p.images.length)});
     function showImg(i){cur=i;$('#mainImg').innerHTML=img(p,i)+'<span class="zoomhint">⤢</span>';document.querySelectorAll('.thumbs button').forEach(x=>x.classList.toggle('on',+x.dataset.i===i))}
-    $('#shareBtn').onclick=async()=>{const url=location.href,text=p.name+' — '+money(effPrice(p))+' · Maison Éclat';
+    $('#shareBtn').onclick=async()=>{const url=location.href,text=p.name+' — '+money(effPrice(p))+' · MONCLLÉRA';
       if(navigator.share){try{await navigator.share({title:p.name,text,url})}catch(e){}}
       else{try{await navigator.clipboard.writeText(url);toast(t('Link copied'))}catch(e){window.open('https://wa.me/?text='+encodeURIComponent(text+' '+url),'_blank')}}};
     document.querySelectorAll('.thumbs button').forEach(t=>t.onclick=()=>{document.querySelectorAll('.thumbs button').forEach(x=>x.classList.remove('on'));t.classList.add('on');showImg(+t.dataset.i)})}
@@ -642,7 +646,7 @@ function cfPreview(sec,p,pin){
   if(!p){hero.dataset.pid='';hero.classList.remove('has-p');tag.innerHTML='';const on=sec.querySelector('[data-sub].on');if(on)cfShow(on,false);return}
   hero.dataset.pid=p.id;hero.classList.add('has-p');
   const sale=p.salePrice&&p.salePrice<p.price;
-  tag.innerHTML=`<strong>${esc(p.name)}</strong><span>${sale?money(p.salePrice):money(p.price)}</span><em>Click to view this piece ↗</em>`;
+  tag.innerHTML=`<strong>${esc(p.name)}</strong><span>${sale?money(p.salePrice):money(p.price)}</span>`;
   const [a,b]=sec.querySelectorAll('.cf-img'),cur=a.classList.contains('on')?a:b,nxt=cur===a?b:a,url=pImg(p);
   if(url&&cur.getAttribute('src')!==url){nxt.dataset.u='';nxt.removeAttribute('srcset');nxt.onload=()=>{nxt.classList.add('on');cur.classList.remove('on')};nxt.src=url;if(nxt.complete&&nxt.naturalWidth)nxt.onload()}}
 const pinned=sec=>sec.dataset.pin?product(sec.dataset.pin):null;
@@ -657,16 +661,20 @@ function pvShow(card,modal){const p=product(card.dataset.pid);if(!p)return;const
   if(!modal){const r=card.getBoundingClientRect(),w=260,right=innerWidth-r.right>w+24;el.style.left=(right?r.right+12:Math.max(12,r.left-w-12))+'px';el.style.top=Math.max(76,Math.min(innerHeight-380,r.top))+'px'}else{el.style.left='';el.style.top=''}
   el.classList.add('open')}
 /* gold ripple from the point where a button is pressed */
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.chip,.row-actions .ghost,.pagenav .pn,.cf-subs button,.qty button,.pdp-heart,#newsForm button');if(!b||b.disabled)return;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,a.btn,.btn,.chip,.ghost,.pn,.icon-btn,.wish,.cat');if(!b||b.disabled)return;
   const r=b.getBoundingClientRect(),s=document.createElement('span');s.className='rp';s.style.left=(e.clientX-r.left)+'px';s.style.top=(e.clientY-r.top)+'px';b.appendChild(s);setTimeout(()=>s.remove(),650)});
 function selectCard(card){document.querySelectorAll('.card.sel').forEach(c=>{if(c!==card)c.classList.remove('sel')});card.classList.add('sel')}
 function clearSel(){document.querySelectorAll('.card.sel').forEach(c=>{if(!c.closest('.catfeat'))c.classList.remove('sel')});const el=$('#pvPop');if(el&&el.dataset.pin){delete el.dataset.pin;pvHide()}}
 function openProduct(id){if(location.hash==='#/product/'+id)return;pvHide();slideIn=true;location.hash='#/product/'+id}
-document.addEventListener('dblclick',e=>{const c=e.target.closest('.card[data-pid]');if(c&&!e.target.closest('[data-wish]')){e.preventDefault();openProduct(c.dataset.pid)}});
+document.addEventListener('dblclick',e=>{const c=e.target.closest('.card[data-pid]');if(c&&!e.target.closest('[data-wish],[data-add]')){e.preventDefault();openProduct(c.dataset.pid)}});
 function pvHide(){const el=$('#pvPop');if(!el)return;delete el.dataset.pin;if(el.classList.contains('modal'))$('#scrim').classList.remove('open');el.classList.remove('open','modal');pvFor=null}
 document.addEventListener('mouseover',e=>{if(!canHover())return;const c=e.target.closest('.card[data-pid]');if(!c)return;const el=$('#pvPop');if(el&&(el.classList.contains('modal')||el.dataset.pin))return;clearTimeout(pvT);pvT=setTimeout(()=>pvShow(c,false),220)});
 document.addEventListener('mouseout',e=>{const c=e.target.closest('.card[data-pid]');if(!c||c.contains(e.relatedTarget))return;clearTimeout(pvT);const el=$('#pvPop');if(el&&!el.classList.contains('modal')&&!el.dataset.pin&&!el.contains(e.relatedTarget))pvHide()});
 document.addEventListener('click',e=>{
+  const pl=e.target.closest('[data-pl]');if(pl){e.preventDefault();try{localStorage.setItem('eclat_pol',pl.dataset.pl)}catch(x){}route();return}
+  const ad=e.target.closest('[data-add]');if(ad){e.preventDefault();e.stopPropagation();const p=product(ad.dataset.add);if(!p)return;
+    if(hasOpts(p)){slideIn=true;location.hash='#/product/'+p.id;return}
+    addToCart(p.id,1,null,null);return}
   if(e.target.closest('[data-wish]'))return;
   const open=e.target.closest('[data-open]');if(open){e.preventDefault();pvHide();slideIn=true;location.hash='#/product/'+open.dataset.open;return}
   if(e.target.closest('.pv-x')){pvHide();return}

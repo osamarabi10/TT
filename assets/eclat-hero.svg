@@ -12,7 +12,7 @@
 <path d="M300 300 L340 250 L460 250 L500 300 L400 440 Z"/>
 <path d="M300 300 H500 M340 250 L370 300 L400 250 L430 300 L460 250 M370 300 L400 440 L430 300"/>
 </g>
-<text x="400" y="560" text-anchor="middle" font-family="Cinzel,Cormorant Garamond,serif" font-size="58" letter-spacing="10" fill="url(#g)">MAISON ÉCLAT</text>
+<text x="400" y="560" text-anchor="middle" font-family="Cinzel,Cormorant Garamond,serif" font-size="58" letter-spacing="10" fill="url(#g)">MONCLLÉRA</text>
 <path d="M230 600 H330 M470 600 H570" stroke="url(#g)" stroke-width="1.5"/>
 <text x="400" y="607" text-anchor="middle" font-family="Cinzel,serif" font-size="18" letter-spacing="8" fill="#D9B872">MOISSANITE</text>
 </svg>

@@ -23,14 +23,14 @@ const openCOD=o=>isCOD(o)&&['Pending','Shipped'].includes(o.status);
 const isPaidOrder=o=>!['Cancelled','Returned'].includes(o.status)&&!openCOD(o);
 const toCollect=o=>isCOD(o)?Math.max(0,(+o.total||0)-(+o.giftUsed||0)-(+o.refunded||0)):0;
 /* a gift card sold in an order only works once that order is paid (and never if it was cancelled) */
-const giftWaiting=g=>{if(!g||!g.orderId||g.from==='Maison Éclat store credit')return false;const o=D().orders.find(x=>String(x.id)===String(g.orderId));return !!o&&(o.status==='Cancelled'||openCOD(o))};
+const giftWaiting=g=>{if(!g||!g.orderId||g.from==='MONCLLÉRA store credit')return false;const o=D().orders.find(x=>String(x.id)===String(g.orderId));return !!o&&(o.status==='Cancelled'||openCOD(o))};
 
 const PAGES={overview:'Overview',pos:'POS / New order',close:'Day close',products:'Products',inventory:'Inventory',orders:'Orders',customers:'Customers',feedback:'Feedback',promotions:'Discounts & sales',reports:'Reports',storefront:'Storefront',activity:'Activity log',settings:'Settings'};
 const unseenMsgs=()=>{let seen=0;try{seen=+(localStorage.getItem('eclat_seen_msg')||0)}catch(e){}return D().messages.filter(m=>(+m.created||0)>seen).length};
 function drawNav(){const pend=D().orders.filter(o=>o.status==='Pending').length,msgs=unseenMsgs(),fbw=(D().feedback||[]).filter(f=>!f.approved).length;
   $('#anav').innerHTML=Object.entries(PAGES).filter(([k])=>isOwner()||!OWNER_ONLY.includes(k)).map(([k,v])=>`<a href="#${k}" data-p="${k}">${v}${k==='orders'&&pend?` <b class="nbadge">${pend}</b>`:''}${k==='customers'&&msgs?` <b class="nbadge">${msgs}</b>`:''}${k==='feedback'&&fbw?` <b class="nbadge">${fbw}</b>`:''}</a>`).join('');
   const ver=$('#admVer');if(ver)ver.textContent='v'+(L.VERSION||'1.1');
-  document.title=(pend?'('+pend+') ':'')+'Maison Éclat Admin'}
+  document.title=(pend?'('+pend+') ':'')+'MONCLLÉRA Admin'}
 
 /* ---------- phone notifications (web push): alerts even when the app is closed ---------- */
 const PUSH_FN=()=>(L.SUPABASE_URL||L.sb.supabaseUrl)+'/functions/v1/push';
@@ -49,8 +49,8 @@ async function alertsDraw(){const box=$('#alertsBox');if(!box)return;const st=aw
   const html={
     on:'<p style="margin:0 0 12px">✅ Order alerts are <strong>on</strong> for this device.</p><div class="row" style="margin:0"><button class="sbtn" id="alertTest">Send a test alert</button><button class="sbtn" id="alertOff">Turn off</button></div>',
     off:'<p style="margin:0 0 12px">Get a notification on this phone for every new online order, even when the app is closed.</p><button class="btn" id="alertOn">Turn on order alerts</button>',
-    denied:'<p style="margin:0">Notifications are blocked for this app. Open your phone Settings → Notifications → Maison Éclat Admin (or the browser’s site settings), allow them, then come back here.</p>',
-    'ios-install':'<p style="margin:0">On iPhone: tap the <strong>Share</strong> button in Safari → <strong>Add to Home Screen</strong>. Then open <strong>Maison Éclat Admin</strong> from the new icon and turn alerts on there. (Needs iOS 16.4 or newer.)</p>',
+    denied:'<p style="margin:0">Notifications are blocked for this app. Open your phone Settings → Notifications → MONCLLÉRA Admin (or the browser’s site settings), allow them, then come back here.</p>',
+    'ios-install':'<p style="margin:0">On iPhone: tap the <strong>Share</strong> button in Safari → <strong>Add to Home Screen</strong>. Then open <strong>MONCLLÉRA Admin</strong> from the new icon and turn alerts on there. (Needs iOS 16.4 or newer.)</p>',
     unsupported:'<p style="margin:0">This browser can’t show alerts. Use Chrome on Android, or Safari on iPhone with the app added to the Home Screen.</p>'
   }[st.s];
   box.innerHTML=html;box.dataset.endpoint=st.endpoint||''}
@@ -97,7 +97,7 @@ function watchOrders(){clearInterval(watchT);watchT=setInterval(async()=>{
   if(error||!data||!data.length)return;
   const n=data.length,msg=n>1?n+' new orders':'New order #'+data[0].id+' · '+money(+data[0].total||0);
   ding();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
-  try{if(window.Notification&&Notification.permission==='granted')new Notification('🛍️ Maison Éclat',{body:msg,icon:'assets/favicon.svg',tag:'eclat-order'})}catch(e){}
+  try{if(window.Notification&&Notification.permission==='granted')new Notification('🛍️ MONCLLÉRA',{body:msg,icon:'assets/favicon.svg',tag:'eclat-order'})}catch(e){}
   const act=(document.activeElement||{}).tagName;
   const busy=$('#modal').classList.contains('open')||(location.hash||'').startsWith('#pos')||(ed&&ed.dirty)||campEdit||stripEdit||['INPUT','TEXTAREA','SELECT'].includes(act);
   if(busy){
@@ -426,7 +426,7 @@ function settings(){const s=D().settings,samples=D().products.filter(p=>/^Sample
     <tr><td>Strict CSP &amp; CDN Integrity (SRI)</td><td style="text-align:right"><span class="pill s-ok">Active</span></td></tr>
     <tr><td>Team access review (${(D().team||[]).length} member${(D().team||[]).length===1?'':'s'})</td><td style="text-align:right"><a class="link" href="#activity">Activity log →</a></td></tr>
    </table></div>
-  ${samples.length?`<div class="panel" style="max-width:560px"><h2>Sample products (${samples.length})</h2><p class="muted">Products named "Sample · …" are placeholders. Edit them into Maison Éclat's real pieces or delete them.</p><div class="row" style="margin:0"><button class="sbtn" id="viewSamples">View sample products</button><button class="sbtn danger" id="delSamples">Delete all sample products</button></div></div>`:''}
+  ${samples.length?`<div class="panel" style="max-width:560px"><h2>Sample products (${samples.length})</h2><p class="muted">Products named "Sample · …" are placeholders. Edit them into MONCLLÉRA's real pieces or delete them.</p><div class="row" style="margin:0"><button class="sbtn" id="viewSamples">View sample products</button><button class="sbtn danger" id="delSamples">Delete all sample products</button></div></div>`:''}
   <div class="panel" style="max-width:560px"><h2>Account</h2><p class="muted">Signed in as ${esc(window._me||'')} · Version ${esc(L.VERSION||'1.1')}</p><button class="sbtn" id="logout">Sign out</button></div>`}
 
 /* ---------- storefront content ---------- */
@@ -602,25 +602,25 @@ async function posSubmit(){
 const gcDate=e=>e?new Date(e+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
 const gcExpired=g=>!!g.expires&&g.expires<L.today();
 /* printable physical gift card (credit-card size, one per page) */
-function giftCardHtml(g){const from=g.from&&!/^(Issued in store|Maison Éclat store credit)$/.test(g.from)?g.from:'';
+function giftCardHtml(g){const from=g.from&&!/^(Issued in store|MONCLLÉRA store credit)$/.test(g.from)?g.from:'';
   return `<!doctype html><meta charset="utf-8"><title>Gift card ${esc(g.code)}</title><style>
   @page{size:100mm 62mm;margin:0}body{margin:0;font-family:Georgia,serif;color:#2E2A26}
   .c{box-sizing:border-box;width:100mm;height:62mm;padding:7mm 8mm;background:#E9C1BA;display:flex;flex-direction:column;justify-content:space-between}
   .l{font-size:22px;letter-spacing:.3em;color:#A9466B}.a{font-size:30px}.s{font-size:11px;letter-spacing:.2em;text-transform:uppercase}
   .code{font:600 17px/1 monospace;letter-spacing:.12em;background:#fff;padding:6px 10px;display:inline-block;border-radius:4px}.m{font-size:12px;font-style:italic;line-height:1.3}
-  </style><div class="c"><div style="display:flex;justify-content:space-between;align-items:center"><span class="l">Maison Éclat</span><span class="s">Gift card</span></div>
+  </style><div class="c"><div style="display:flex;justify-content:space-between;align-items:center"><span class="l">MONCLLÉRA</span><span class="s">Gift card</span></div>
   <div><div class="a">${money(g.amount)}</div>${g.to?`<div class="s" style="margin-top:4px">For ${esc(g.to)}${from?' · From '+esc(from):''}</div>`:''}${g.message?`<div class="m">“${esc(g.message)}”</div>`:''}</div>
   <div><span class="code">${esc(g.code)}</span><div class="s" style="margin-top:4px;font-size:9px">Use at checkout or in store${g.expires?' · valid until '+gcDate(g.expires):''}</div></div></div>`}
 function cardsBox(o){const cs=D().giftCards.filter(c=>String(c.orderId)===String(o.id));if(!cs.length)return '';
-  const bought=cs.filter(c=>c.from!=='Maison Éclat store credit'),credit=cs.filter(c=>c.from==='Maison Éclat store credit');
-  const box=(list,title)=>list.length?`<div class="panel" style="margin:12px 0"><strong>${title}</strong>${list.map(c=>`<p style="margin:8px 0">${esc(c.code)} · ${money(c.amount)}${c.balance!=null&&+c.balance!==+c.amount?' ('+money(c.balance)+' left)':''}${c.expires?' · valid until '+gcDate(c.expires):''}${c.to?' · for '+esc(c.to):''}${c.from&&c.from!=='Maison Éclat store credit'?' · from '+esc(c.from):''}${c.message?'<br><span class="muted">“'+esc(c.message)+'”</span>':''}<br><button class="sbtn" data-gprint="${esc(c.code)}" style="margin-top:6px">Print card</button></p>`).join('')}</div>`:'';
+  const bought=cs.filter(c=>c.from!=='MONCLLÉRA store credit'),credit=cs.filter(c=>c.from==='MONCLLÉRA store credit');
+  const box=(list,title)=>list.length?`<div class="panel" style="margin:12px 0"><strong>${title}</strong>${list.map(c=>`<p style="margin:8px 0">${esc(c.code)} · ${money(c.amount)}${c.balance!=null&&+c.balance!==+c.amount?' ('+money(c.balance)+' left)':''}${c.expires?' · valid until '+gcDate(c.expires):''}${c.to?' · for '+esc(c.to):''}${c.from&&c.from!=='MONCLLÉRA store credit'?' · from '+esc(c.from):''}${c.message?'<br><span class="muted">“'+esc(c.message)+'”</span>':''}<br><button class="sbtn" data-gprint="${esc(c.code)}" style="margin-top:6px">Print card</button></p>`).join('')}</div>`:'';
   return box(bought,`Gift card${bought.length>1?'s':''} in this order — put in the parcel`)+box(credit,`Store credit issued for return`)}
 function printDoc(html){const w=window.open('','_blank');if(!w)return toast('Allow pop-ups to print');w.document.open();w.document.write(html);w.document.close();const b=w.document.querySelector('[data-print-btn]');if(b)b.onclick=()=>w.print();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},300)}
 function receiptHtml(o){const s=D().settings,ct=s.content||{},c=D().customers.find(c=>c.id===o.customerId)||{};
   const pays=(o.payments&&o.payments.length?o.payments:[{method:o.payment||'Cash',amount:o.total-(o.giftUsed||0)}]);
   const cash=pays.filter(p=>p.method==='Cash').reduce((a,p)=>a+(+p.amount||0),0);
   return `<!doctype html><html><head><meta charset="utf-8"><title>Receipt ${o.id}</title><style>@page{size:80mm auto;margin:3mm}body{font:12px/1.45 'Courier New',monospace;width:72mm;margin:0 auto;color:#000}h1{font:400 22px Georgia,serif;letter-spacing:.3em;text-align:center;margin:4px 0}.c{text-align:center}.r{display:flex;justify-content:space-between;gap:8px}hr{border:0;border-top:1px dashed #000;margin:6px 0}.b{font-weight:bold;font-size:14px}@media print{button{display:none}}</style></head><body>
-  <h1>Maison Éclat</h1><div class="c">${esc(ct.email||'')}${s.whatsapp?'<br>WhatsApp +'+esc(s.whatsapp):''}</div><hr>
+  <h1>MONCLLÉRA</h1><div class="c">${esc(ct.email||'')}${s.whatsapp?'<br>WhatsApp +'+esc(s.whatsapp):''}</div><hr>
   <div class="r"><span>${esc(o.id)}</span><span>${new Date(o.created).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'})}</span></div>
   ${o.staff?`<div>Served by: ${esc(o.staff.split('@')[0])}</div>`:''}${c.name&&c.name!=='Walk-in'?`<div>Customer: ${esc(c.name)}</div>`:''}<hr>
   ${o.items.map(i=>`<div>${esc(i.name)}</div><div class="r"><span>${i.qty} × ${money(i.price)}</span><span>${money(i.price*i.qty)}</span></div>${+i.disc?`<div class="r"><span>&nbsp; item discount</span><span>−${money(i.disc)}</span></div>`:''}`).join('')}<hr>
@@ -632,7 +632,7 @@ function receiptHtml(o){const s=D().settings,ct=s.content||{},c=D().customers.fi
   ${!isCOD(o)?pays.map(p=>`<div class="r"><span>${esc(p.method)}</span><span>${money(p.amount)}</span></div>`).join(''):`<div class="r"><span>Cash on delivery</span><span>${money(o.total-(o.giftUsed||0))}</span></div>`}
   ${o.received!=null&&cash>0?`<div class="r"><span>Cash received</span><span>${money(o.received)}</span></div><div class="r b"><span>CHANGE</span><span>${money(o.received-cash)}</span></div>`:''}
   ${(o.returns||[]).map(rt=>`<hr><div>Return ${ld(rt.date)}</div>${rt.items.map(i=>`<div class="r"><span>&nbsp; ${esc(i.name)} × ${i.qty}</span><span></span></div>`).join('')}<div class="r"><span>Refund (${esc(rt.method)})</span><span>−${money(rt.amount)}</span></div>`).join('')}
-  <hr><div class="c">${esc(ct.receiptFooter||'Thank you for shopping with Maison Éclat')}</div>
+  <hr><div class="c">${esc(ct.receiptFooter||'Thank you for shopping with MONCLLÉRA')}</div>
   <p class="c"><button type="button" data-print-btn>Print</button></p></body></html>`}
 
 /* ---------- returns & refunds ---------- */
@@ -651,7 +651,7 @@ function returnModal(id){const o=D().orders.find(o=>String(o.id)===String(id));
       if(method==='Store credit'&&r.amount>0){
         if(r.giftCode){msg+=' · gift card '+r.giftCode}
         else{const c=D().customers.find(c=>c.id===o.customerId)||{};const code='GC-'+Math.random().toString(36).slice(2,10).toUpperCase();
-          await L.addGiftCard({code,amount:r.amount,balance:r.amount,to:c.name||'',from:'Maison Éclat store credit',email:c.email||'',message:'Store credit for return on '+id,orderId:id});msg+=' · gift card '+code}
+          await L.addGiftCard({code,amount:r.amount,balance:r.amount,to:c.name||'',from:'MONCLLÉRA store credit',email:c.email||'',message:'Store credit for return on '+id,orderId:id});msg+=' · gift card '+code}
       }
       await L.loadAdmin();render();orderModal(id);toast(msg)}
     catch(e){toast(e.message||'Could not process return');b.disabled=false;b.textContent='Process return'}}}
@@ -680,7 +680,7 @@ function dayClose(){const d=window._cd||ld(Date.now()),x=dayCloseData(d);
   ${x.refunds.length?`<div class="panel"><h2>Returns</h2><table><tr><th>Order</th><th>Items</th><th>Method</th><th>Amount</th></tr>${x.refunds.map(r=>`<tr><td>${esc(r.order)}</td><td>${r.items.map(i=>esc(i.name)+' × '+i.qty).join(', ')}</td><td>${esc(r.method)}</td><td>−${money(r.amount)}</td></tr>`).join('')}</table></div>`:''}`}
 function zReportHtml(){const d=window._cd||ld(Date.now()),x=dayCloseData(d);
   return `<!doctype html><html><head><meta charset="utf-8"><title>Z report ${d}</title><style>@page{size:80mm auto;margin:3mm}body{font:12px/1.45 'Courier New',monospace;width:72mm;margin:0 auto}h1{font:400 20px Georgia,serif;letter-spacing:.3em;text-align:center;margin:4px 0}.c{text-align:center}.r{display:flex;justify-content:space-between}hr{border:0;border-top:1px dashed #000;margin:6px 0}.b{font-weight:bold}@media print{button{display:none}}</style></head><body>
-  <h1>Maison Éclat</h1><div class="c b">Z REPORT · ${d}</div><div class="c">Printed ${new Date().toLocaleString('en-GB')}</div><hr>
+  <h1>MONCLLÉRA</h1><div class="c b">Z REPORT · ${d}</div><div class="c">Printed ${new Date().toLocaleString('en-GB')}</div><hr>
   <div class="r"><span>Sales</span><span>${x.store.length}</span></div><div class="r"><span>Items sold</span><span>${x.items}</span></div>
   <div class="r"><span>Gross</span><span>${money(x.gross)}</span></div><div class="r"><span>Discounts</span><span>−${money(x.disc)}</span></div><div class="r b"><span>Net sales</span><span>${money(x.net)}</span></div>
   ${x.gift?`<div class="r"><span>Gift cards redeemed</span><span>${money(x.gift)}</span></div>`:''}
@@ -931,18 +931,18 @@ document.addEventListener('change',e=>{const t=e.target;
 });
 
 const WA_MSG={
-  confirm:(o,c)=>`Hello ${c.name||''}, thank you for your Maison Éclat order ${o.id} (${money(toCollect(o))}). We'd like to confirm your order and delivery address: ${o.address||''}. Is everything correct?`,
-  shipped:(o,c)=>`Hello ${c.name||''}, your Maison Éclat order ${o.id} is on its way!${o.courier?' Courier: '+o.courier+'.':''}${o.tracking?' Tracking: '+o.tracking+'.':''}${toCollect(o)>0?' Please have '+money(toCollect(o))+' ready in cash.':''}`,
-  delivered:(o,c)=>`Hello ${c.name||''}, your Maison Éclat order ${o.id} has been delivered. We hope you love it! 💛`};
+  confirm:(o,c)=>`Hello ${c.name||''}, thank you for your MONCLLÉRA order ${o.id} (${money(toCollect(o))}). We'd like to confirm your order and delivery address: ${o.address||''}. Is everything correct?`,
+  shipped:(o,c)=>`Hello ${c.name||''}, your MONCLLÉRA order ${o.id} is on its way!${o.courier?' Courier: '+o.courier+'.':''}${o.tracking?' Tracking: '+o.tracking+'.':''}${toCollect(o)>0?' Please have '+money(toCollect(o))+' ready in cash.':''}`,
+  delivered:(o,c)=>`Hello ${c.name||''}, your MONCLLÉRA order ${o.id} has been delivered. We hope you love it! 💛`};
 const waTo=(c,txt)=>{const n=lbPhone(c.phone);return n?'https://wa.me/'+n+'?text='+encodeURIComponent(txt):''};
 function invoiceHtml(o,c){const s=D().settings,ct=s.content||{};
   return `<!doctype html><html><head><meta charset="utf-8"><title>Invoice ${o.id}</title><style>body{font:14px/1.5 Arial,sans-serif;color:#2E2A26;max-width:720px;margin:32px auto;padding:0 24px}h1{font-family:Didot,Georgia,serif;font-weight:400;letter-spacing:.2em;margin:0}table{width:100%;border-collapse:collapse;margin-top:16px}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}td:last-child,th:last-child{text-align:right}.top{display:flex;justify-content:space-between;align-items:flex-start}.muted{color:#777}.tot td{border:0;padding:4px 8px}@media print{button{display:none}}</style></head><body>
-  <div class="top"><div><h1>Maison Éclat</h1><div class="muted">${esc(ct.email||'')}${s.whatsapp?' · +'+esc(s.whatsapp):''}</div></div><div style="text-align:right"><strong>Invoice ${o.id}</strong><br>${date(o.created)}<br>${esc(o.payment||'Cash on delivery')}</div></div>
+  <div class="top"><div><h1>MONCLLÉRA</h1><div class="muted">${esc(ct.email||'')}${s.whatsapp?' · +'+esc(s.whatsapp):''}</div></div><div style="text-align:right"><strong>Invoice ${o.id}</strong><br>${date(o.created)}<br>${esc(o.payment||'Cash on delivery')}</div></div>
   <p style="margin-top:24px"><strong>Bill to</strong><br>${esc(c.name||'Walk-in')}<br>${esc(c.phone||'')} ${c.email?'· '+esc(c.email):''}<br>${esc(o.address||'')}</p>
   <table><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>${o.items.map(i=>{const sk=itemSku(i);return `<tr><td>${esc(i.name)}${sk?` <span class="muted">(${esc(sk)})</span>`:''}</td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.price*i.qty)}</td></tr>`}).join('')}</table>
   <table class="tot"><tr><td>Subtotal</td><td>${money(o.subtotal)}</td></tr>${o.discount?`<tr><td>Discount ${esc(o.code||'')}</td><td>−${money(o.discount)}</td></tr>`:''}<tr><td>Shipping${o.zone?' ('+esc(o.zone)+')':''}</td><td>${o.shipping?money(o.shipping):'Free'}</td></tr>${o.codFee?`<tr><td>Cash on delivery fee</td><td>${money(o.codFee)}</td></tr>`:''}<tr><td><strong>Total</strong></td><td><strong>${money(o.total)}</strong></td></tr>${o.giftUsed?`<tr><td>Gift card ${esc(o.giftCode||'')}</td><td>−${money(o.giftUsed)}</td></tr><tr><td><strong>${o.payment&&o.payment.includes('Cash on delivery')?'To pay on delivery':'Paid'}</strong></td><td><strong>${money(o.total-o.giftUsed)}</strong></td></tr>`:''}${(o.returns||[]).map(r=>`<tr><td>Refund ${date(r.date)} (${esc(r.method)})</td><td>−${money(r.amount)}</td></tr>`).join('')}</table>
   ${o.courier||o.tracking?`<p class="muted">Courier: ${esc(o.courier||'—')} · Tracking: ${esc(o.tracking||'—')}</p>`:''}${o.note?`<p class="muted">Note: ${esc(o.note)}</p>`:''}
-  <p style="margin-top:32px;text-align:center" class="muted">Thank you for shopping with Maison Éclat</p><p style="text-align:center"><button type="button" data-print-btn>Print</button></p></body></html>`}
+  <p style="margin-top:32px;text-align:center" class="muted">Thank you for shopping with MONCLLÉRA</p><p style="text-align:center"><button type="button" data-print-btn>Print</button></p></body></html>`}
 function orderModal(id){const o=D().orders.find(o=>String(o.id)===String(id));if(!o)return;const c=D().customers.find(c=>c.id===o.customerId)||{};const due=toCollect(o);const act=orderActionsHtml(o);
   $('#modalBox').innerHTML=`<div class="row" style="justify-content:space-between;margin:0 0 4px"><h2 style="font-size:26px">Order ${esc(o.id)}</h2><span class="pill ${stCls(o.status)}">${esc(o.status)}</span></div>
   ${act?`<div class="row" style="margin:6px 0 10px">${act}</div>`:''}
@@ -982,7 +982,7 @@ function cancelFx(o,sign){
   const pr=o.code?D().promos.find(p=>String(p.code||'').toUpperCase()===String(o.code).toUpperCase()):null;
   if(pr)pr.uses=Math.max(0,(+pr.uses||0)-sign);
   /* gift cards that were SOLD in this order stop working when it is cancelled (and work again if it is reopened) */
-  D().giftCards.filter(c=>(c.orderId===String(o.id)||c.orderId===o.id)&&c.from!=='Maison Éclat store credit').forEach(c=>{const nb=sign===1?0:(+c.amount||0);if(+c.balance===nb)return;c.balance=nb;
+  D().giftCards.filter(c=>(c.orderId===String(o.id)||c.orderId===o.id)&&c.from!=='MONCLLÉRA store credit').forEach(c=>{const nb=sign===1?0:(+c.amount||0);if(+c.balance===nb)return;c.balance=nb;
     L.sb.from('gift_cards').update({balance:nb}).eq('code',c.code).then(({error})=>{if(error)toast('Gift card '+c.code+' not updated: '+error.message)})});
   const used=+o.giftUsed||0,g=o.giftCode&&D().giftCards.find(x=>x.code===o.giftCode);
   if(g&&used){const nb=Math.max(0,(+g.balance||0)+sign*used);g.balance=nb;
@@ -995,7 +995,7 @@ const restock=(o,sign)=>o.items.forEach(i=>{const p=D().products.find(p=>p.id===
 
 /* ---------- backup: every row of every table, read in pages of 1000 ---------- */
 async function backup(btn){btn.disabled=true;const old=btn.textContent;
-  try{const out={exportedAt:new Date().toISOString(),project:'Maison Éclat'};
+  try{const out={exportedAt:new Date().toISOString(),project:'MONCLLÉRA'};
     for(const t of ['products','customers','orders','promos','gift_cards','inventory_batches','subscribers','messages','settings','admins','audit_log']){
       const rows=[];for(let from=0;;from+=1000){btn.textContent='Backing up '+t+'…';
         const {data,error}=await L.sb.from(t).select('*').range(from,from+999);
@@ -1119,15 +1119,15 @@ const stripLinkName=v=>{if(!v)return 'Nothing, just a picture';const l=LINKS.fin
   if(v.startsWith('#/product/')){const p=D().products.find(p=>'#/product/'+p.id===v);return 'Opens product: '+(p?p.name:v)}return v};
 let stripEdit=null;
 function stripPage(embed){const list=stripItems();
-  return `${embed?'':'<h1>Home pictures</h1>'}<p class="muted">The big picture at the top of your home page, above “A special touch for every look”, slides through these pictures by itself. Your Maison Éclat logo photo is always the first one. Each picture you add can open a category, a product, a page, or nothing at all. Recommended: 1200 × 1200 px (1:1 square) or 960 × 1200 px (4:5 portrait).</p>
+  return `${embed?'':'<h1>Home pictures</h1>'}<p class="muted">The big picture at the top of your home page, above “A special touch for every look”, slides through these pictures by itself. Your MONCLLÉRA logo photo is always the first one. Each picture you add can open a category, a product, a page, or nothing at all. Recommended: 1200 × 1200 px (1:1 square) or 960 × 1200 px (4:5 portrait).</p>
   <div class="row"><button class="btn" id="stripNew">+ Add a picture</button>${list.filter(x=>x.active!==false).length?'':''}</div>
   ${stripEdit?stripForm():''}
-  <div class="panel"><div class="row" style="margin:0;gap:12px;align-items:center"><img src="${esc(D().settings.content.heroImage||'assets/img/hero-1280.webp')}" alt="" style="width:64px;height:64px;object-fit:contain;background:var(--sage);border-radius:6px"><div><strong>Maison Éclat main photo</strong> <span class="pill s-ok">Always first</span><br><span class="muted" style="font-size:13px">Change it in Storefront → Main photo.</span></div></div></div>
+  <div class="panel"><div class="row" style="margin:0;gap:12px;align-items:center"><img src="${esc(D().settings.content.heroImage||'assets/img/hero-1280.webp')}" alt="" style="width:64px;height:64px;object-fit:contain;background:var(--sage);border-radius:6px"><div><strong>MONCLLÉRA main photo</strong> <span class="pill s-ok">Always first</span><br><span class="muted" style="font-size:13px">Change it in Storefront → Main photo.</span></div></div></div>
   ${list.length?`<div class="panel"><h2>Pictures that slide after it, in this order</h2>${list.map((x,i)=>`<div class="row" style="justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--hairline)">
     <div class="row" style="margin:0;gap:12px;flex:1;min-width:200px"><img src="${esc(x.image)}" alt="" style="width:64px;height:80px;object-fit:cover;border-radius:6px"><div><strong>${esc(x.caption||'No caption')}</strong> ${x.active===false?'<span class="pill">Hidden</span>':'<span class="pill s-ok">Showing</span>'}<br><span class="muted" style="font-size:13px">${esc(stripLinkName(x.link))}</span></div></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="sbtn" data-smv="${i}" data-d="-1" ${i?'':'disabled'} aria-label="Move earlier">←</button><button class="sbtn" data-smv="${i}" data-d="1" ${i<list.length-1?'':'disabled'} aria-label="Move later">→</button>
      <button class="sbtn" data-stog="${i}">${x.active===false?'Show':'Hide'}</button><button class="sbtn" data-sedit="${i}">Edit</button><button class="sbtn danger" data-sdel="${i}">Delete</button></div></div>`).join('')}</div>`:
-   '<div class="panel muted">No extra pictures yet, so your home page shows only the Maison Éclat photo. Press <strong>+ Add a picture</strong>. For example: a photo of your new rings that opens the Rings category.</div>'}`}
+   '<div class="panel muted">No extra pictures yet, so your home page shows only the MONCLLÉRA photo. Press <strong>+ Add a picture</strong>. For example: a photo of your new rings that opens the Rings category.</div>'}`}
 function stripForm(){const x=stripEdit;
   return `<form class="panel" id="stripForm" style="max-width:720px"><h2>${x.id?'Edit picture':'New picture'}</h2>
    <div class="field"><label>1 · Picture *</label><div class="row" style="margin:0">${x.image?`<img src="${esc(x.image)}" alt="" style="width:80px;height:100px;object-fit:cover;border-radius:6px">`:''}<input type="file" accept="image/*" id="stripImg"></div><p class="muted" style="font-size:12px;margin:4px 0 0">Recommended: 1200 × 1200 px (1:1 square) or 960 × 1200 px (4:5 portrait). Auto-resized to max 1200 px.</p></div>
@@ -1289,7 +1289,7 @@ window.addEventListener('hashchange',()=>{if(window._me)render()});
 let loginFails=0,loginLockUntil=0;
 function loginView(msg){
   $('.side').style.display='none';
-  view.innerHTML=`<div style="max-width:380px;margin:10vh auto 0"><div class="logo center" style="font-size:36px">Maison Éclat</div><p class="center muted">Admin sign in</p>
+  view.innerHTML=`<div style="max-width:380px;margin:10vh auto 0"><div class="logo center" style="font-size:36px">MONCLLÉRA</div><p class="center muted">Admin sign in</p>
    <form id="login" class="panel"><div class="field"><label for="le">Email</label><input id="le" type="email" required autocomplete="username"></div>
    <div class="field"><label for="lp">Password</label><input id="lp" type="password" required autocomplete="current-password"></div>
    ${msg?`<p style="color:var(--danger);font-size:14px">${esc(msg)}</p>`:''}<button class="btn block">Sign in</button></form></div>`;
@@ -1317,7 +1317,7 @@ async function start(){
   const {data:{session}}=await L.sb.auth.getSession();
   if(!session)return loginView();
   const {data:ok}=await L.sb.rpc('is_admin');
-  if(!ok){await L.sb.auth.signOut();return loginView('This account is not a Maison Éclat admin.')}
+  if(!ok){await L.sb.auth.signOut();return loginView('This account is not a MONCLLÉRA admin.')}
   window._me=session.user.email;resetIdle();$('.side').style.display='';view.innerHTML='<p class="muted">Loading…</p>';
   try{await L.loadAdmin();render();watchOrders();try{window.Notification&&Notification.permission==='default'&&addEventListener('pointerdown',()=>Notification.requestPermission(),{once:true})}catch(e){}}catch(e){view.innerHTML='<p>Could not load data: '+esc(e.message)+'</p>'}
 }

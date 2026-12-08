@@ -1,9 +1,9 @@
-/* Maison Éclat data layer — Supabase (database, admin login, photo storage).
+/* MONCLLÉRA data layer — Supabase (database, admin login, photo storage).
    The publishable key below is meant to be public; security is enforced by the
    database's row-level security rules and the place_order function. */
 (function(){
-  const SUPABASE_URL='https://YOUR-PROJECT.supabase.co'; /* TODO: new Maison Éclat Supabase project */
-  const SUPABASE_KEY='YOUR-PUBLISHABLE-KEY';
+  const SUPABASE_URL='https://izzohodncgildtvrjanl.supabase.co';
+  const SUPABASE_KEY='sb_publishable_gKg93GEvgoC_NQI3HUXwLQ_X5vB7ipb';
   const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
   const DEFAULT_CATEGORIES=[
@@ -14,26 +14,26 @@
   const DEFAULT_CONTENT={
     heroEyebrow:'Luxury moissanite jewelry',heroTitle:'Brilliance without limits.',
     heroText:'The beauty of a diamond, reimagined. Luxury moissanite rings, bracelets and necklaces set in gold.',heroImage:'',
-    promises:`Premium moissanite|More fire than a diamond
+    promises:`Lab-created moissanite|Not a natural diamond
 Lasting brilliance|Made to shine for life
-Lifetime warranty|On every stone
+Warranty|Terms apply
 Secure & fast shipping|Insured, across Israel`,
     storyEyebrow:'Timeless beauty',storyTitle:'Timeless beauty.',storyImage:'',
-    storyText:'Maison Éclat was born from one idea: true brilliance should be within reach. Every piece is set with hand-selected moissanite — more fire than a diamond, made to last a lifetime.',
-    aboutTitle:'Maison Éclat',aboutImage:'',
-    aboutText:`Maison Éclat — "house of brilliance" — creates fine jewelry set with moissanite, the gemstone born from stardust that outshines a diamond in fire and sparkle.
+    storyText:'MONCLLÉRA was born from one idea: true brilliance should be within reach. Every piece is set with hand-selected moissanite — more fire than a diamond, made to last a lifetime.',
+    aboutTitle:'MONCLLÉRA',aboutImage:'',
+    aboutText:`MONCLLÉRA — "house of brilliance" — creates fine jewelry set with moissanite, a lab-created gemstone known for its fire and sparkle, and it is not a natural diamond.
 
 Every ring, bracelet and necklace is crafted in gold-tone settings and finished by hand. Luxury that feels timeless, at a value that lasts.`,
     productFeatures:`Premium moissanite — more fire than a diamond
 Lifetime brilliance warranty
-Gift-ready Maison Éclat box`,
-    giftEyebrow:'The perfect gift',giftTitle:'Maison Éclat Gift Card',giftSubtitle:'Let them choose their own special touch.',giftImage:'',giftColor:'#0B0B0B',giftAmounts:'25, 50, 75, 100',
-    giftNote:'A real Maison Éclat gift card, beautifully packed, delivered with your order like any piece. Valid for one year from the purchase date.',
+Gift-ready MONCLLÉRA box`,
+    giftEyebrow:'The perfect gift',giftTitle:'MONCLLÉRA Gift Card',giftSubtitle:'Let them choose their own special touch.',giftImage:'',giftColor:'#0B0B0B',giftAmounts:'25, 50, 75, 100',
+    giftNote:'A real MONCLLÉRA gift card, beautifully packed, delivered with your order like any piece. Valid for five years from the purchase date.',
     returnsTitle:'Returns & Refunds',returnsText:`Our promise
-We want you to love your Maison Éclat pieces. If something is not right, tell us and we will make it right.
+We want you to love your MONCLLÉRA pieces. If something is not right, tell us and we will make it right.
 
 Exchange or return
-You can exchange or return a piece within 14 days of receiving it. It must be unworn and in its original condition, with its Maison Éclat pouch and your order number.
+You can exchange or return a piece within 14 days of receiving it. It must be unworn and in its original condition, with its MONCLLÉRA pouch and your order number.
 
 Pieces we cannot take back
 We cannot take back pieces made, resized or engraved especially for you, unless they are faulty.
@@ -47,14 +47,28 @@ If you simply change your mind, the cost of sending the piece back is paid by yo
 Color guarantee
 Your piece is color guaranteed when worn and cared for as explained in our Jewelry Care Guide. If the color changes under normal use, contact us and we will repair or replace it.
 
+Cancelling an order
+You may cancel an order within 14 days of receiving it, as the Israeli Consumer Protection Law allows. A cancellation fee of up to 5% of the price or ₪100, whichever is lower, may apply. Pieces made to order, resized or engraved for you can be cancelled only before production starts.
+
 Refunds
-Approved refunds are paid back the way you paid. For cash on delivery orders we refund by cash, store credit or bank transfer, as you prefer, within 7 days after we receive the piece.
+Approved refunds are paid back the way you paid. For cash on delivery orders we refund by cash, store credit or bank transfer, as you prefer, within 14 days after we receive the piece or after you cancel the order.
 
 Gift cards
-Gift cards are valid for one year from the purchase date and cannot be exchanged for cash.
+Gift cards are valid for five years from the purchase date and cannot be exchanged for cash.
 
 How to return a piece
 Message us on WhatsApp or through the Contact page with your order number. We will tell you how to send the piece back.`,
+    accessibilityTitle:'Accessibility Statement',accessibilityText:`Our commitment
+MONCLLÉRA aims to make this website accessible to everyone, following the Israeli accessibility standard (SI 5568) based on WCAG 2.1 level AA.
+
+What we do
+The site works with screen readers and keyboards, text can be enlarged, colours have strong contrast, and motion can be reduced in your device settings.
+
+Known limits
+Some product photos are shown for illustration. If something is hard to use, tell us and we will fix it.
+
+Contact
+For accessibility questions or requests, message us on WhatsApp or through the Contact page.`,
     shippingTitle:'Shipping & Delivery',shippingText:`Where we deliver
 We deliver across Israel. The delivery fee depends on your area and is shown at checkout before you place your order.
 
@@ -91,7 +105,7 @@ Discount codes and sales
 Discount codes and sale prices may have an end date, a minimum order or a limit on uses, and cannot always be combined. We may cancel a code that is misused.
 
 Gift cards
-Gift cards are physical cards delivered with your order. They are valid for one year from the purchase date, can be used on this website or in our shop, and cannot be exchanged for cash.
+Gift cards are physical cards delivered with your order. They are valid for five years from the purchase date, can be used on this website or in our shop, and cannot be exchanged for cash.
 
 Product information
 We try to show our pieces and colors as accurately as possible, but screens differ and a photo can look slightly different from the real piece.
@@ -105,7 +119,7 @@ Nothing in these terms limits your rights under the consumer protection laws tha
 Changes and questions
 We may update these terms from time to time. The version on this website on the day you order is the one that applies. Questions? Message us on WhatsApp or through the Contact page.`,
     bizName:'',bizAddress:'',bizReg:'',bizVat:'',priceNote:'',
-    email:'',instagram:'',tiktok:'',contactNote:'We reply within one business day.',footerText:'',receiptFooter:'Thank you for shopping with Maison Éclat · Exchanges within 14 days with this receipt',
+    email:'',instagram:'',tiktok:'',contactNote:'We reply within one business day.',footerText:'',receiptFooter:'Thank you for shopping with MONCLLÉRA · Exchanges within 14 days with this receipt',
     privacyTitle:'Privacy Policy',privacyText:`What we collect
 When you order, we collect your name, phone number, email, delivery address and delivery area, and what you bought. If you sign up for our newsletter we keep your email. If you write to us we keep your message.
 
@@ -113,7 +127,7 @@ Why we use it
 Only to deliver your order, contact you about it (by phone or WhatsApp), handle returns and gift cards, and — if you signed up — send you news and offers. We never sell or rent your details.
 
 Who sees it
-Only the Maison Éclat team and the courier who delivers your order (name, phone and address). Our website data is stored with Supabase, a secure database provider.
+Only the MONCLLÉRA team and the courier who delivers your order (name, phone and address). Our website data is stored with Supabase, a secure database provider, on servers in India. This policy follows the Israeli Privacy Protection Law.
 
 Payments
 We do not take card details online. Online orders are paid in cash on delivery.
@@ -169,7 +183,7 @@ For any privacy question, message us on WhatsApp or through the Contact page.`
   const COLSETS=[BASE+',options,optionLabel,saleEnds',BASE+',options,optionLabel',BASE];
   let PUBLIC_COLS=COLSETS[0];
   /* DEMO MODE: no Supabase keys yet -> sample products so the shop can be previewed on localhost */
-  const DEMO=/YOUR-PROJECT/.test(SUPABASE_URL);
+  const DEMO=/YOUR-PROJECT/.test(SUPABASE_URL)||/YOUR-PUBLISHABLE-KEY/.test(SUPABASE_KEY);
   function demoProducts(){
     const I=n=>'assets/img/'+n+'-1080.webp';
     const pick=(c,name)=>{const m=[['Bridal','rings-bridal'],['Halo','rings-halo'],['Eternity','rings-eternity'],['Tennis Necklace','necklaces-tennis'],['Tennis','bracelets-tennis'],['Bangle','bracelets-bangles'],['Link','bracelets-link'],['Station','bracelets-link'],['Pendant','necklaces-pendants']].find(([w])=>name.includes(w));
@@ -180,10 +194,10 @@ For any privacy question, message us on WhatsApp or through the Contact page.`
     const OPT={rings:['5','6','7','8','9'],bracelets:['16 cm','17 cm','18 cm','19 cm'],necklaces:['40 cm','45 cm','50 cm']},LBL={rings:'Ring size',bracelets:'Length',necklaces:'Chain length'};
     const price=[2490,1890,3290,1590,2790,1290,3490,1990];let n=1;const out=[];
     for(const c in N)N[c].forEach((name,i)=>out.push({id:'demo'+(n++),name,category:c,price:price[i],salePrice:i===0?1790:null,images:[pick(c,name)],stock:5,best:i<2,isNew:i>5,options:OPT[c]?OPT[c].map(n=>({name:n,stock:4})):[],optionLabel:LBL[c]||'',
-      description:'Hand-set moissanite with more fire than a diamond, in a polished 14K yellow gold setting. Finished by hand and delivered in the Maison Éclat gift box with a certificate of authenticity. (Demo product: replace it in the admin.)',created:Date.now()-n*1000}));
+      description:'Hand-set lab-created moissanite (not a natural diamond), with more fire than a diamond, in a polished 14K yellow gold setting. Finished by hand and delivered in the MONCLLÉRA gift box with a certificate of authenticity. (Demo product: replace it in the admin.)',created:Date.now()-n*1000}));
     return out}
   async function loadStore(){
-    if(DEMO){db.products=demoProducts();applySettings(null);console.warn('Maison Éclat: DEMO MODE — add Supabase keys in data.js');return}
+    if(DEMO){db.products=demoProducts();applySettings(null);console.warn('MONCLLÉRA: DEMO MODE — add Supabase keys in data.js');return}
     for(let i=COLSETS.indexOf(PUBLIC_COLS);;i++){PUBLIC_COLS=COLSETS[i];
       try{return await withRetry(()=>loadStoreCols())}catch(e){if(i>=COLSETS.length-1)throw e}}
   }

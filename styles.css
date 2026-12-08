@@ -1,7 +1,7 @@
-/* Maison Éclat — tokens from the Maison Éclat design system */
+/* MONCLLÉRA — tokens from the MONCLLÉRA design system */
 :root{
   --ivory:#FAF6F0;--pearl:#F2EBE1;--ink:#2E2A26;--ink-muted:#6B635B;--hairline:#E2D9CC;
-  /* Maison Éclat logo colours: mint #C9DCC6 + rose pink #D4708F */
+  /* MONCLLÉRA logo colours: mint #C9DCC6 + rose pink #D4708F */
   --sage:#C9DCC6;--sage-deep:#A9466B;--rose:#E9C1BA;--rose-deep:#A9466B;--brand:#D4708F;
   --gold:#B8955A;--gold-ink:#7A5C2E;--on-brand:#fff;
   --success:#3F6E4A;--warning:#8A6416;--danger:#A23B3B;
@@ -11,6 +11,8 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
+/* never let anything (closed drawers, long words, wide grids) make the page pan sideways on phones — LTR or RTL */
+html,body{overflow-x:clip}
 body{margin:0;background:var(--ivory);color:var(--ink);font:400 15px/24px var(--sans)}
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
@@ -49,10 +51,10 @@ nav.main a.sale,.menu-list a.sale{color:#C62828;font-weight:700;text-transform:u
 /* drawers */
 .scrim{position:fixed;inset:0;background:rgba(46,42,38,.35);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
 .scrim.open{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;bottom:0;width:min(88vw,400px);background:var(--ivory);z-index:50;transition:transform .3s ease;display:flex;flex-direction:column}
+.drawer{position:fixed;top:0;bottom:0;width:min(88vw,400px);background:var(--ivory);z-index:50;transition:transform .3s ease,visibility 0s linear .3s;display:flex;flex-direction:column;visibility:hidden}
 .drawer.left{left:0;transform:translateX(-100%)}
 .drawer.right{right:0;transform:translateX(100%)}
-.drawer.open{transform:none}
+.drawer.open{transform:none;visibility:visible;transition:transform .3s ease,visibility 0s}
 .drawer-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--hairline)}
 .drawer-body{flex:1;overflow:auto;padding:8px 16px}
 .drawer-foot{border-top:1px solid var(--hairline);padding:16px}
@@ -171,7 +173,10 @@ select.plain{border:0;background:none;min-height:36px}
 /* newsletter + footer */
 .band{background:var(--rose);padding:48px 16px;text-align:center}
 .band h2{font-size:30px;margin-bottom:8px}
-.band form{display:flex;gap:8px;max-width:440px;margin:20px auto 0}
+.band form{display:flex;align-items:stretch;gap:12px;max-width:560px;margin:20px auto 0}
+.band form input[type=email]{flex:1 1 0;min-width:0}
+/* phones: email, consent and Join stack full width instead of squeezing the email box */
+@media(max-width:599px){.band form{flex-wrap:wrap}.band form input[type=email]{flex:1 1 100%;min-height:48px}.band form .consent-box{flex:1 1 100%;justify-content:center}.band form button{flex:1 1 100%;min-height:48px}}
 .band input{flex:1;min-height:44px;border:0;border-radius:var(--r-pill);padding:0 20px}
 footer.site{background:var(--pearl);padding:48px 0 32px;font-size:14px}
 .foot-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:32px 16px}
@@ -292,7 +297,7 @@ html[dir=rtl] .track-steps li:not(:last-child)::after{left:auto;right:50%}
 .to-top svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(prefers-reduced-motion:reduce){.to-top{transition:none}}
 
-/* ===== Maison Éclat theme: matte black + gold (client skin — swap this block per brand) ===== */
+/* ===== MONCLLÉRA theme: matte black + gold (client skin — swap this block per brand) ===== */
 :root{
   --ivory:#0B0B0B;--pearl:#111111;--ink:#EDE4D3;--ink-muted:#9A917F;--hairline:#26221B;
   --sage:#111;--sage-deep:#C6A15B;--rose:#111;--rose-deep:#C6A15B;--brand:#C6A15B;
@@ -349,6 +354,8 @@ nav.main a.on,nav.main a:hover{border-color:var(--gold);color:var(--gold-ink)}
 .cat:hover .art img{transform:scale(1.04)}
 .cat::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,0) 50%);pointer-events:none}
 .cat span{z-index:1;background:none;padding:0;font-family:var(--caps);font-size:20px;letter-spacing:.18em;text-transform:uppercase;color:#E6CF9C}
+/* small phones (≤400px): menu + logo + five icons must fit — otherwise the cart button gets pushed off-screen */
+@media(max-width:400px){.bar .logo{font-size:18px;letter-spacing:.08em;padding-left:.08em}.icons .icon-btn{width:31px}.menu-btn{width:34px}.lang-btn{letter-spacing:.06em}}
 .thumb,.gallery .main,.line .pic{background:#111;border:1px solid var(--hairline)}
 .card h3{font-family:var(--display);font-size:20px}
 .price{color:var(--gold-ink);letter-spacing:.04em}
@@ -597,7 +604,7 @@ html.sliding,html.sliding body{overflow:hidden}
 .card[data-pid] .thumb>a{display:block;width:100%;height:100%}
 
 /* ===== 2. one button animation everywhere (same feel as Add to bag) ===== */
-.btn,.chip,.row-actions .ghost,.pagenav .pn,.cf-subs button,.qty button,.pv-x,.pdp-heart,.to-top,.remove,#newsForm button,.lang-btn{
+.btn,.chip,.row-actions .ghost,.pagenav .pn,.cf-subs button,.qty button,.pv-x,.pdp-heart,.remove,#newsForm button,.lang-btn{
   position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.22,.61,.36,1),box-shadow .35s cubic-bezier(.22,.61,.36,1),background-color .35s,color .3s,border-color .3s}
 @media(hover:hover) and (pointer:fine){
  .chip:not(:disabled):hover,.row-actions .ghost:hover,.pagenav .pn:hover,.cf-subs button:hover,.qty button:hover,.pv-x:hover,.pdp-heart:hover,.to-top:hover,#newsForm button:hover,.lang-btn:hover{
@@ -624,4 +631,55 @@ html.sliding,html.sliding body{overflow:hidden}
 .card[data-pid].sel .thumb img{transform:scale(1.18);filter:brightness(1.12) contrast(1.04)}
 .card[data-pid].sel h3,.card[data-pid].sel .price{transform:translateY(-6px)}
 .card[data-pid].sel h3{color:#F1D998}
-.card[data-pid].sel .thumb::before{content:"Click again to open";position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;white-space:nowrap;padding:6px 12px;background:rgba(8,8,8,.78);border:1px solid rgba(198,161,91,.6);color:#F1D998;font:500 9.5px/14px var(--sans);letter-spacing:.18em;text-transform:uppercase;animation:fadeUp .4s cubic-bezier(.22,.61,.36,1) both}
+/* product page rise: 1.45s */
+#app.slide-up{animation:pageUp 1.45s cubic-bezier(.45,0,.25,1) both}
+#app.slide-up .gallery{animation-duration:1.1s;animation-delay:.45s}
+#app.slide-up .pdp>div:last-child>*{animation-duration:1s}
+#app.slide-up .pdp>div:last-child>*:nth-child(1){animation-delay:.58s}
+#app.slide-up .pdp>div:last-child>*:nth-child(2){animation-delay:.7s}
+#app.slide-up .pdp>div:last-child>*:nth-child(3){animation-delay:.8s}
+#app.slide-up .pdp>div:last-child>*:nth-child(4){animation-delay:.9s}
+#app.slide-up .pdp>div:last-child>*:nth-child(n+5){animation-delay:1s}
+/* favourites button: gold when saved */
+.fav-btn.on{color:#F1D998;border-color:var(--gold)}
+.fav-btn.on svg{fill:var(--gold);stroke:var(--gold)}
+/* product page: 1 second rise, content follows at the same pace */
+#app.slide-up{animation:pageUp 1s cubic-bezier(.45,0,.25,1) both}
+#app.slide-up .gallery{animation-duration:.8s;animation-delay:.3s}
+#app.slide-up .pdp>div:last-child>*{animation-duration:.7s}
+#app.slide-up .pdp>div:last-child>*:nth-child(1){animation-delay:.4s}
+#app.slide-up .pdp>div:last-child>*:nth-child(2){animation-delay:.48s}
+#app.slide-up .pdp>div:last-child>*:nth-child(3){animation-delay:.55s}
+#app.slide-up .pdp>div:last-child>*:nth-child(4){animation-delay:.62s}
+#app.slide-up .pdp>div:last-child>*:nth-child(n+5){animation-delay:.7s}
+
+/* ===== every button: same satisfying feel as Add to bag ===== */
+button:not(:disabled),a.btn,.btn,.ghost,.chip,.pn,.icon-btn,.wish,.cat,.to-top,.pv-x,.qty button,.cf-subs button{
+  transition:transform .4s cubic-bezier(.34,1.45,.64,1),box-shadow .4s cubic-bezier(.22,.61,.36,1),background-color .3s,color .3s,border-color .3s}
+@media(hover:hover) and (pointer:fine){
+ button:not(:disabled):hover,a.btn:hover,.ghost:hover,.chip:hover,.pn:hover,.icon-btn:hover,.wish:hover,.to-top:hover,.pv-x:hover,.qty button:hover,.cf-subs button:hover{
+   transform:translateY(-3px) scale(1.03);box-shadow:0 12px 28px -8px rgba(198,161,91,.45),inset 0 0 0 1px rgba(241,217,152,.35)}
+}
+/* a springy squash when pressed, then it bounces back */
+button:not(:disabled):active,a.btn:active,.ghost:active,.chip:active,.pn:active,.icon-btn:active,.wish:active,.to-top:active,.pv-x:active,.qty button:active,.cf-subs button:active{
+  transform:scale(.93)!important;transition-duration:.1s!important}
+/* gold ripple on every button (same as Add to bag) */
+button:not(.to-top):not(.wish):not(.pv-x),a.btn,.ghost,.chip,.pn,.icon-btn{position:relative;overflow:hidden}
+.rp{background:rgba(241,217,152,.5)!important}
+
+.to-top{position:fixed!important}
+.wish{position:absolute!important}
+/* card Add to bag: same look and feel as the main Add to bag button */
+.card-add{width:100%;min-height:42px;margin-top:4px;padding:0 14px;font-size:11px;letter-spacing:.2em}
+.card-add:disabled{opacity:.4}
+.vat-note{font-size:12px;color:var(--ink-muted);margin:4px 0 10px;letter-spacing:.04em}
+.consent-box{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-muted);margin:0;line-height:17px;text-align:start;flex:0 1 170px}
+.consent-box input{margin:0;flex:none;width:14px;height:14px;accent-color:var(--gold)}
+/* policy pages: Hebrew / English switch */
+.pol-lang{display:flex;gap:8px;justify-content:center;margin:24px 0 0}
+.pol-lang button{background:none;border:1px solid var(--hairline);color:var(--ink-muted);padding:8px 18px;font:500 11px/16px var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.pol-lang button.on{border-color:var(--gold);color:#F1D998}
+[dir="rtl"] .page-head,[dir="rtl"] h1{text-align:right}
+[dir="rtl"] .eyebrow{letter-spacing:0;font-family:var(--sans)}
+[dir="rtl"] h3{text-align:right}
+[dir="rtl"] .wrap p{text-align:right}

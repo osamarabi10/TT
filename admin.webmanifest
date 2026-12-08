@@ -1,7 +1,7 @@
 {
-  "name": "Maison Éclat Admin",
-  "short_name": "Maison Éclat Admin",
-  "description": "Maison Éclat shop back office",
+  "name": "MONCLLÉRA Admin",
+  "short_name": "MONCLLÉRA Admin",
+  "description": "MONCLLÉRA shop back office",
   "start_url": "/admin.html",
   "scope": "/",
   "display": "standalone",
