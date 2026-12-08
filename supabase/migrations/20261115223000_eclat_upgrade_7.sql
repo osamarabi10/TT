@@ -192,7 +192,7 @@ begin
       update public.customers set name=coalesce(nullif(p_customer->>'name',''),name), phone=coalesce(nullif(v_phone,''),phone), city=coalesce(nullif(p_customer->>'city',''),city) where id=cid;
     end if;
   end if;
-  oid:='LW'||nextval('public.order_seq');
+  oid:='ME'||nextval('public.order_seq');
   insert into public.orders(id,"customerId",items,subtotal,discount,shipping,"codFee",total,status,channel,payment,address,note,code,zone,payments,received,"giftCode","giftUsed",staff,idempotency_key)
   values(oid,cid,lines,sub,disc,ship,cod,total,
     case when p_mode='store' then 'Delivered' else 'Pending' end,

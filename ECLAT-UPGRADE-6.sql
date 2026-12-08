@@ -36,7 +36,7 @@ begin
   begin
     select hook_secret into s from public.push_keys where id=1;
     perform net.http_post(
-      url:='https://YOUR-PROJECT.supabase.co/functions/v1/push',
+      url:='https://izzohodncgildtvrjanl.supabase.co/functions/v1/push',
       headers:=jsonb_build_object('Content-Type','application/json','x-eclat-secret',s),
       body:=jsonb_build_object('id',new.id,'total',new.total,'zone',new.zone)
     );

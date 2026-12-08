@@ -108,7 +108,7 @@ begin
       update public.customers set name=coalesce(nullif(p_customer->>'name',''),name), phone=coalesce(nullif(v_phone,''),phone), city=coalesce(nullif(p_customer->>'city',''),city) where id=cid;
     end if;
   end if;
-  oid:='LW'||nextval('public.order_seq');
+  oid:='ME'||nextval('public.order_seq');
   insert into public.orders(id,"customerId",items,subtotal,discount,shipping,"codFee",total,status,channel,payment,address,note,code)
   values(oid,cid,lines,sub,disc,ship,cod,sub-disc+ship+cod,
     case when p_mode='store' then 'Delivered' else 'Pending' end,
@@ -132,22 +132,8 @@ create policy "admin uploads photos" on storage.objects for insert to authentica
 create policy "admin deletes photos" on storage.objects for delete to authenticated using (bucket_id='product-images' and public.is_admin());
 
 -- Starting data
-insert into public.settings values(1,'{"currency":"$","freeShipping":75,"shipping":5,"codFee":0,"announcement":"Waterproof · Gold plated · Color guaranteed"}');
+insert into public.settings values(1,'{"currency":"₪","freeShipping":500,"shipping":30,"codFee":0,"announcement":"Luxury moissanite jewelry · Exceptional brilliance · Lasting value","whatsapp":"","zones":[],"content":{},"categories":null}');
 insert into public.promos values('pr1','WELCOME10','percent',10,true,0,'');
-insert into public.products(id,name,category,price,"salePrice",stock,"isNew",best,description)
-select v.*, 'Sample product — replace with the real description. Gold-plated, waterproof and color guaranteed.' from (values
-('p1','Sample · Luna Pendant Necklace','necklaces',45,null::numeric,14,true,false),
-('p2','Sample · Layered Chain Necklace','necklaces',59,null,6,false,true),
-('p3','Sample · Pearl Drop Necklace','necklaces',49,null,0,false,false),
-('p4','Sample · Tennis Bracelet','bracelets',65,null,9,false,true),
-('p5','Sample · Fine Link Bracelet','bracelets',35,26,22,false,false),
-('p6','Sample · Classic Bangle','bangles',42,null,11,true,false),
-('p7','Sample · Twisted Bangle','bangles',46,null,3,false,false),
-('p10','Sample · Charm Anklet','anklets',24,19,17,false,false),
-('p11','Sample · Signet Ring','rings',32,null,12,false,true),
-('p12','Sample · Stacking Ring Trio','rings',36,null,4,true,false),
-('p13','Sample · Everyday Gift Set','sets',95,null,5,false,true),
-('p14','Sample · Bridal Set','sets',125,98,2,false,false)) v;
 -- Open the Maison Éclat tables to the website API. Row-level security policies still decide who can see or change what.
 grant usage on schema public to anon, authenticated;
 grant select on public.products, public.settings to anon;

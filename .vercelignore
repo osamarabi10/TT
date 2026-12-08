@@ -9,3 +9,5 @@ docs
 .antigravity
 .claude
 *.md
+.env*
+_resize.html

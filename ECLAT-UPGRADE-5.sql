@@ -45,6 +45,5 @@ do $$ declare t text; begin
 end $$;
 
 -- Shop WhatsApp number (orders are sent here from checkout)
-update public.settings set data=jsonb_set(data,'{whatsapp}','"96181736192"') where id=1;
 
 notify pgrst, 'reload schema';

@@ -41,7 +41,7 @@ declare
 begin
   if length(v_code) < 2 or length(v_code) > 40 then return null; end if;
   perform public.eclat_check_rate('promo', 25, 60000);
-  select code, type, value, "minOrder", "maxUses", uses, expires, active
+  select code, type, value, "minOrder", "maxUses", uses, ends as expires, active
   into r
   from public.promos
   where upper(code) = v_code and active = true
@@ -249,7 +249,7 @@ begin
       update public.customers set name=coalesce(nullif(p_customer->>'name',''),name), phone=coalesce(nullif(v_phone,''),phone), city=coalesce(nullif(p_customer->>'city',''),city) where id=cid;
     end if;
   end if;
-  oid:='LW'||nextval('public.order_seq');
+  oid:='ME'||nextval('public.order_seq');
   insert into public.orders(id,"customerId",items,subtotal,discount,shipping,"codFee",total,status,channel,payment,address,note,code,zone,payments,received,"giftCode","giftUsed",staff,idempotency_key)
   values(oid,cid,lines,sub,disc,ship,cod,total,
     case when p_mode='store' then 'Delivered' when v_prepaid is not null or (p_mode='manual' and due<=0) then 'Paid' else 'Pending' end,

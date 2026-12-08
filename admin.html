@@ -25,6 +25,18 @@ body{background:var(--ivory)}
 .side nav a.on{background:var(--sage-deep);color:#fff}
 .content{padding:24px 16px 96px;min-width:0}
 .content h1{font-size:32px;margin-bottom:20px}
+/* sign-in screen (all widths): dark, centred, readable */
+.login-wrap{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:#0B0B0B;box-sizing:border-box;width:100%}
+.login-box{width:100%;max-width:380px}
+.login-logo{display:block;text-align:center;font-size:32px;letter-spacing:.2em;padding-left:.2em;margin-bottom:8px;color:#F1E9D8}
+.login-sub{color:#A89F8E;margin:0 0 24px;font-size:14px;letter-spacing:.06em}
+.login-form{background:#141414;border:1px solid #3A3123;padding:28px 24px;display:flex;flex-direction:column;gap:16px}
+.login-field{display:flex;flex-direction:column;gap:6px}
+.login-field label{font-size:13px;color:#A89F8E}
+.login-field input{min-height:46px;padding:10px 12px;border:1px solid #3A3123;border-radius:2px;background:#0F0F0F;color:#F1E9D8;width:100%;box-sizing:border-box}
+.login-field input:focus{outline:1px solid #C6A15B;outline-offset:1px}
+.login-msg{color:#E07A6A;font-size:14px;margin:0}
+.login-btn{white-space:nowrap;letter-spacing:.2em}
 /* ---- phones & tablets: compact sticky menu, finger-sized controls, tables become cards ---- */
 @media(max-width:899px){
  .adm{grid-template-rows:auto 1fr}
@@ -40,6 +52,7 @@ body{background:var(--ivory)}
  .row input,.row select,td input,td select{min-height:44px}
  .row>input,.row>select{flex:1 1 140px}
  .panel{overflow-x:visible;padding:12px}
+ .login-btn{min-height:48px}
  .kpi b{font-size:22px}
  .modal-box{max-height:94vh;padding:16px 14px}
  table.cards,table.cards tbody,table.cards tr,table.cards td{display:block;width:100%}
@@ -106,6 +119,6 @@ td input[type=number]{width:90px}
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="data.js?v=63"></script>
-<script src="admin.js?v=69"></script>
+<script src="admin.js?v=71"></script>
 </body>
 </html>

@@ -1289,10 +1289,11 @@ window.addEventListener('hashchange',()=>{if(window._me)render()});
 let loginFails=0,loginLockUntil=0;
 function loginView(msg){
   $('.side').style.display='none';
-  view.innerHTML=`<div style="max-width:380px;margin:10vh auto 0"><div class="logo center" style="font-size:36px">MONCLLÉRA</div><p class="center muted">Admin sign in</p>
-   <form id="login" class="panel"><div class="field"><label for="le">Email</label><input id="le" type="email" required autocomplete="username"></div>
-   <div class="field"><label for="lp">Password</label><input id="lp" type="password" required autocomplete="current-password"></div>
-   ${msg?`<p style="color:var(--danger);font-size:14px">${esc(msg)}</p>`:''}<button class="btn block">Sign in</button></form></div>`;
+  $('.adm').style.gridTemplateColumns='minmax(0,1fr)'; /* one full-width column on desktop too */
+  view.innerHTML=`<div class="login-wrap"><div class="login-box"><div class="logo center login-logo">MONCLLÉRA</div><p class="center login-sub">Admin sign in</p>
+   <form id="login" class="login-form"><div class="login-field"><label for="le">Email</label><input id="le" type="email" required autocomplete="username"></div>
+   <div class="login-field"><label for="lp">Password</label><input id="lp" type="password" required autocomplete="current-password"></div>
+   ${msg?`<p class="login-msg" role="alert">${esc(msg)}</p>`:''}<button class="btn block login-btn">Sign in</button></form></div></div>`;
   $('#login').onsubmit=async e=>{e.preventDefault();
     const wait=Math.ceil((loginLockUntil-Date.now())/1000);
     if(wait>0)return loginView('Too many attempts. Please wait '+wait+'s.');
@@ -1318,7 +1319,7 @@ async function start(){
   if(!session)return loginView();
   const {data:ok}=await L.sb.rpc('is_admin');
   if(!ok){await L.sb.auth.signOut();return loginView('This account is not a MONCLLÉRA admin.')}
-  window._me=session.user.email;resetIdle();$('.side').style.display='';view.innerHTML='<p class="muted">Loading…</p>';
+  window._me=session.user.email;resetIdle();$('.side').style.display='';$('.adm').style.gridTemplateColumns='';view.innerHTML='<p class="muted">Loading…</p>';
   try{await L.loadAdmin();render();watchOrders();try{window.Notification&&Notification.permission==='default'&&addEventListener('pointerdown',()=>Notification.requestPermission(),{once:true})}catch(e){}}catch(e){view.innerHTML='<p>Could not load data: '+esc(e.message)+'</p>'}
 }
 start();
