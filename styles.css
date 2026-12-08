@@ -44,8 +44,8 @@ header.site{position:sticky;top:0;z-index:30;background:var(--ivory);border-bott
 nav.main{display:none;justify-content:center;gap:24px;padding:0 0 14px;font:400 12px/16px var(--sans);letter-spacing:.12em;text-transform:uppercase}
 nav.main a{padding:4px 0;border-bottom:1px solid transparent}
 nav.main a.on,nav.main a:hover{border-color:var(--gold)}
-nav.main a.sale,.menu-list a.sale{color:#C62828;font-weight:700;text-transform:uppercase}
-.menu-list a.sale .arr{color:#C62828;opacity:1}
+nav.main a.sale,.menu-list a.sale{color:#D4B373;font-weight:700;text-transform:uppercase}
+.menu-list a.sale .arr{color:#D4B373;opacity:1}
 @media(min-width:960px){nav.main{display:flex}.menu-btn{visibility:hidden}}
 
 /* drawers */
@@ -286,6 +286,7 @@ html[dir=rtl] .track-steps li:not(:last-child)::after{left:auto;right:50%}
 
 /* header "Track order" button next to the cart */
 .icon-btn[hidden]{display:none}
+[hidden]{display:none!important} /* the hidden attribute must always hide (badges, track button) */
 .trk-btn .lbl{display:none}
 @media(min-width:800px){.trk-btn{width:auto;padding:0 10px;gap:6px}.trk-btn .lbl{display:inline;font:500 13px var(--sans);color:var(--ink)}}
 /* phones: the header now holds six buttons, so keep the logo centred in the space that is left */
@@ -398,6 +399,10 @@ footer.site{background:#060606;color:var(--ink-muted)}
   .foot-grid a{padding:11px 0}
   .to-top{width:48px;height:48px}
 }
+/* hero text sits over the photo on phones: darken the image from the top so the copy stays readable */
+@media(max-width:799px){
+  .hero::after{background:linear-gradient(180deg,rgba(11,11,11,.45) 0%,rgba(11,11,11,.8) 42%,rgba(11,11,11,.95) 70%,#0B0B0B 100%)}
+}
 /* ---- very small phones (e.g. 320px): header must fit on one line ---- */
 @media(max-width:360px){
   .bar{gap:0;padding-left:8px;padding-right:8px}
@@ -469,7 +474,7 @@ a,button,.chip,.btn,.icon-btn,.cat,.card,.thumb,.link,.link-quiet{transition:col
  nav.main a::after{content:"";position:absolute;left:50%;right:50%;bottom:-1px;height:1px;background:var(--gold);transition:left .35s var(--ease),right .35s var(--ease)}
  nav.main a:hover{color:#F1D998;transform:translateY(-1px)}
  nav.main a:hover::after,nav.main a.on::after{left:0;right:0}
- nav.main a.sale:hover{color:#ff6b5f}
+ nav.main a.sale:hover{color:#F1D998}
  .menu-list a:hover{color:#F1D998;padding-left:8px}
  /* header icons */
  .icon-btn:hover{transform:translateY(-2px)}

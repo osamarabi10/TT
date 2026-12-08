@@ -92,7 +92,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- drawers / toast ---------- */
-function openDrawer(id){$('#'+id).classList.add('open');$('#scrim').classList.add('open')}
+function openDrawer(id){closeDrawers();$('#'+id).classList.add('open');$('#scrim').classList.add('open')}
 function closeDrawers(){document.querySelectorAll('.drawer,.scrim').forEach(x=>x.classList.remove('open'))}
 $('#menuBtn').onclick=()=>openDrawer('menuDrawer');
 $('#cartBtn').onclick=()=>openDrawer('cartDrawer');
