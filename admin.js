@@ -68,7 +68,8 @@ async function alertsOn(){
     const {error}=await L.sb.from('push_subscriptions').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,email:window._me||''},{onConflict:'endpoint'});
     if(error)throw error;
     toast('Order alerts are on');
-  }catch(e){toast(e.message||'Could not turn on alerts')}
+  }catch(e){console.warn('order alerts failed',e);
+    toast(e instanceof TypeError?'Could not reach the alert service. Check the connection and try again.':(e.message||'Could not turn on order alerts'))}
   alertsDraw();
 }
 async function alertsOff(){
@@ -81,8 +82,8 @@ async function alertsTest(){
   const ep=($('#alertsBox')||{dataset:{}}).dataset.endpoint;
   try{const {data:{session}}=await L.sb.auth.getSession();
     const r=await fetch(PUSH_FN(),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({test:true,endpoint:ep})});
-    const j=await r.json();toast(j.result==='sent'?'Test alert sent — look at your notifications':(j.error||'Could not send the test'))}
-  catch(e){toast('Could not send the test')}
+    const j=await r.json();toast(j.result==='sent'?'Test alert sent — look at your notifications':(j.error||'Could not send the test alert. Turn alerts off and on again, then retry.'))}
+  catch(e){console.warn('test alert failed',e);toast('Could not reach the alert service to send the test. Check the connection.')}
 }
 
 /* ---------- new-order alert: checks every 20 s while the back office is open ---------- */
@@ -433,6 +434,8 @@ function settings(){const s=D().settings,samples=D().products.filter(p=>/^Sample
 let sfTab='texts';
 const imgField=(key,label,val,hint='')=>`<div class="field"><label>${label}</label><div class="row" style="margin:0">${val?`<img src="${esc(val)}" alt="" style="width:80px;height:60px;object-fit:cover;border-radius:4px">`:'<span class="muted" style="font-size:13px">Drawn artwork (no photo)</span>'}
   <input type="file" accept="image/*" data-cimg="${key}">${val?`<button type="button" class="sbtn" data-cimgdel="${key}">Remove</button>`:''}</div>${hint?`<p class="muted" style="font-size:12px;margin:4px 0 0">${hint}</p>`:''}</div>`;
+const vidField=(key,label,val,hint='')=>`<div class="field"><label>${label}</label><div class="row" style="margin:0">${val?`<video src="${esc(val)}" muted style="width:120px;height:68px;object-fit:cover;border-radius:4px"></video>`:'<span class="muted" style="font-size:13px">Built-in film (no upload)</span>'}
+  <input type="file" accept="video/mp4,video/webm" data-cvid="${key}">${val?`<button type="button" class="sbtn" data-cimgdel="${key}">Remove</button>`:''}</div>${hint?`<p class="muted" style="font-size:12px;margin:4px 0 0">${hint}</p>`:''}</div>`;
 function storefront(){const c=D().settings.content,f=(k,l,rows)=>rows?`<div class="field"><label>${l}</label><textarea name="${k}" rows="${rows}">${esc(c[k]||'')}</textarea></div>`:`<div class="field"><label>${l}</label><input name="${k}" value="${esc(c[k]||'')}"></div>`;
   const tab=(k,icon,label,n)=>`<button type="button" class="ptab ${sfTab===k?'on':''}" data-sftab="${k}"><span style="font-size:24px;line-height:1">${icon}</span><strong>${label}</strong><span class="muted" style="font-size:13px">${n}</span></button>`;
   const nPic=stripItems().filter(x=>x.active!==false).length,nCamp=camps().filter(x=>campState(x)[0]==='Live').length;
@@ -445,7 +448,7 @@ function storefront(){const c=D().settings.content,f=(k,l,rows)=>rows?`<div clas
   <div class="panel" style="max-width:720px"><h2>Top of the home page</h2>
    <div class="field"><label>Announcement bar</label><input name="announcement" value="${esc(D().settings.announcement||'')}"></div>
    ${f('heroEyebrow','Small line above the title')}${f('heroTitle','Big title')}${f('heroText','Text under the title',3)}
-   ${imgField('heroImage','Main photo',c.heroImage,'Recommended: 1200 × 1200 px (1:1 square) or 1200 × 900 px (4:3). Auto-resized to max 1200 px.')}
+   ${imgField('heroImage','Main photo',c.heroImage,'Recommended: 1200 × 1200 px (1:1 square) or 1200 × 900 px (4:3). Auto-resized to max 1200 px.')}${vidField('heroVideo','Hero video (optional)',c.heroVideo,'MP4 or WebM, under 30 MB, about 10–20 seconds, silent, looping. Plays on the home page instead of the built-in film. Leave empty to use the built-in film.')}
    ${f('promises','Promise strip — one per line as Title|short text',5)}</div>
   <div class="panel" style="max-width:720px"><h2>Story block (home page)</h2>${f('storyEyebrow','Small line')}${f('storyTitle','Title')}${f('storyText','Text (blank line = new paragraph)',4)}${imgField('storyImage','Photo',c.storyImage,'Recommended: 960 × 1200 px (4:5 portrait). Auto-resized to max 1200 px.')}</div>
   <div class="panel" style="max-width:720px"><h2>About page</h2>${f('aboutTitle','Title')}${f('aboutText','Text (blank line = new paragraph)',8)}${imgField('aboutImage','Photo',c.aboutImage,'Recommended: 960 × 1200 px (4:5 portrait). Auto-resized to max 1200 px.')}</div>
@@ -975,6 +978,9 @@ function custModal(id){const c=D().customers.find(c=>c.id===id),os=D().orders.fi
   <div class="panel">${orderTable(os)}</div><div class="row"><button class="btn" id="csave">Save notes</button><button class="sbtn" id="cclose">Close</button></div>`;
   $('#modal').classList.add('open');$('#cclose').onclick=closeModal;$('#csave').onclick=()=>{c.notes=$('#cnote').value;L.save();toast('Saved');closeModal()}}
 
+/* F4: the database message is logged for the developer, the admin sees a plain sentence */
+function giftSaveFailed(code,error){console.warn('gift_cards update failed',code,error);
+  toast('Could not save gift card '+code+'. Check your connection and try again. If it keeps happening, ask the owner to check admin access.')}
 /* a cancelled order must not count as used: give back its stock, its promo use and any gift-card credit.
    sign=1 when the order is cancelled, -1 when a cancelled order is brought back */
 function cancelFx(o,sign){
@@ -983,10 +989,10 @@ function cancelFx(o,sign){
   if(pr)pr.uses=Math.max(0,(+pr.uses||0)-sign);
   /* gift cards that were SOLD in this order stop working when it is cancelled (and work again if it is reopened) */
   D().giftCards.filter(c=>(c.orderId===String(o.id)||c.orderId===o.id)&&c.from!=='MONCLLÉRA store credit').forEach(c=>{const nb=sign===1?0:(+c.amount||0);if(+c.balance===nb)return;c.balance=nb;
-    L.sb.from('gift_cards').update({balance:nb}).eq('code',c.code).then(({error})=>{if(error)toast('Gift card '+c.code+' not updated: '+error.message)})});
+    L.sb.from('gift_cards').update({balance:nb}).eq('code',c.code).then(({error})=>{if(error)giftSaveFailed(c.code,error)})});
   const used=+o.giftUsed||0,g=o.giftCode&&D().giftCards.find(x=>x.code===o.giftCode);
   if(g&&used){const nb=Math.max(0,(+g.balance||0)+sign*used);g.balance=nb;
-    L.sb.from('gift_cards').update({balance:nb}).eq('code',o.giftCode).then(({error})=>{if(error)toast('Gift card balance not updated: '+error.message)})}
+    L.sb.from('gift_cards').update({balance:nb}).eq('code',o.giftCode).then(({error})=>{if(error)giftSaveFailed(o.giftCode,error)})}
 }
 const restock=(o,sign)=>o.items.forEach(i=>{const p=D().products.find(p=>p.id===i.productId);if(!p)return;
   if(i.option&&hasOpts(p)){const op=p.options.find(x=>x.name===i.option);if(op)op.stock=Math.max(0,(+op.stock||0)+sign*i.qty);p.stock=pst(p)}
@@ -1150,7 +1156,7 @@ document.addEventListener('click',e=>{const t=e.target,list=D().settings&&D().se
 document.addEventListener('submit',e=>{if(e.target.id!=='stripForm')return;e.preventDefault();stripRead();const x=stripEdit;
   if(!x.image)return toast('Add a picture first');
   const row={id:x.id||L.uid('st'),image:x.image,link:x.link||'',caption:(x.caption||'').trim(),active:x.active!==false};
-  const list=stripItems(),i=list.findIndex(y=>y.id===row.id);i<0?list.push(row):list[i]=row;stripEdit=null;L.save();render();toast('Picture saved — it shows on your home page')});
+  const list=stripItems(),i=list.findIndex(y=>y.id===row.id);i<0?list.push(row):list[i]=row;stripEdit=null;L.save();render();toast('Picture saved')});
 
 /* ---------- customer feedback: approve what shows on the website ---------- */
 const fbStars=n=>{n=Math.max(0,Math.min(5,+n||0));return '★'.repeat(n)+'<span style="opacity:.25">'+'★'.repeat(5-n)+'</span>'};
@@ -1234,6 +1240,7 @@ document.addEventListener('change',e=>{const t=e.target;
     p.sku=v;L.save();toast('Saved')}
   if(t.dataset.ostock!=null){const p=D().products.find(p=>p.id===t.dataset.id),op=p.options[+t.dataset.ostock],old=+op.stock||0,nxt=Math.max(0,parseInt(t.value)||0);op.stock=nxt;p.stock=pst(p);if(nxt!==old)L.syncBatchDelta(p.id,op.name,nxt-old,p.cost,'Inventory adjustment').catch(()=>{});L.save();toast('Saved');render()}
   if(t.dataset.catname!=null){const v=t.value.trim();if(!v)return render();CATEGORIES[+t.dataset.catname].name=v;saveCats();toast('Saved')}
+  if(t.dataset.cvid){const f=t.files[0];if(!f)return;cmsSync();toast('Uploading video…');t.disabled=true;L.uploadVideo(f).then(url=>{D().settings.content[t.dataset.cvid]=url;L.save();render();toast('Video uploaded')}).catch(e=>{toast('Upload failed: '+(e.message||e));t.disabled=false})}
   if(t.dataset.cimg||t.dataset.catimg!=null){const f=t.files[0];if(!f)return;cmsSync();toast('Uploading photo…');t.disabled=true;
     shrink(f).then(b=>L.uploadImage(b)).then(url=>{if(t.dataset.cimg)D().settings.content[t.dataset.cimg]=url;else CATEGORIES[+t.dataset.catimg].image=url;
       if(t.dataset.cimg){L.save();render()}else saveCats();toast('Photo uploaded')}).catch(e=>{toast('Upload failed: '+(e.message||e));t.disabled=false})}

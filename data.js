@@ -7,12 +7,12 @@
   const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
   const DEFAULT_CATEGORIES=[
-    {id:'rings',name:'Rings'},{id:'bracelets',name:'Bracelets'},{id:'necklaces',name:'Necklaces'}
+    {id:'bracelets',name:'Bracelets'},{id:'rings',name:'Rings'},{id:'necklaces',name:'Necklaces'}
   ];
   /* CATEGORIES is kept as one shared array and refilled from Settings, so every page sees edits. */
   const CATEGORIES=DEFAULT_CATEGORIES.map(c=>({...c}));
   const DEFAULT_CONTENT={
-    heroEyebrow:'Luxury moissanite jewelry',heroTitle:'Brilliance without limits.',
+    heroEyebrow:'Timeless beauty',heroTitle:'Luxury Moissanite Jewelry',
     heroText:'The beauty of a diamond, reimagined. Luxury moissanite rings, bracelets and necklaces set in gold.',heroImage:'',
     promises:`Lab-created moissanite|Not a natural diamond
 Lasting brilliance|Made to shine for life
@@ -209,7 +209,8 @@ For any privacy question, message us on WhatsApp or through the Contact page.`
   async function loadAdmin(){
     const T={products:'products',customers:'customers',orders:'orders',promos:'promos',giftCards:'gift_cards',subscribers:'subscribers',messages:'messages'};
     /* newest 5000 rows of each table (oldest first in memory), so recent orders never drop off */
-    const out=await Promise.all(Object.values(T).map(t=>q(sb.from(t).select('*').order('created',{ascending:false}).limit(5000)).then(r=>r.reverse()).catch(e=>{if(t==='promos')return q(sb.from(t).select('*'));throw e})));
+    /* promos has no created column, so it is read unordered (F1) */
+    const out=await Promise.all(Object.values(T).map(t=>t==='promos'?q(sb.from(t).select('*')):q(sb.from(t).select('*').order('created',{ascending:false}).limit(5000)).then(r=>r.reverse())));
     Object.keys(T).forEach((k,i)=>db[k]=out[i].map(num));
     db.products.reverse();
     db.giftCards.forEach(g=>{if(!g.expires&&g.created)g.expires=oneYear(g.created)});
@@ -217,7 +218,8 @@ For any privacy question, message us on WhatsApp or through the Contact page.`
     try{db.feedback=await q(sb.from('feedback').select('*').order('created',{ascending:false}).limit(1000));db.feedbackOn=true}catch(e){db.feedback=[];db.feedbackOn=false}
     db.team=await q(sb.from('admins').select('*')).catch(()=>[]);
     db.batches=await q(sb.from('inventory_batches').select('*').order('received_at',{ascending:true}).limit(5000)).catch(()=>[]);
-    db.role=await q(sb.rpc('my_role')).catch(()=>'owner')||'owner'; /* 'owner' until ECLAT-UPGRADE.sql adds roles */
+    /* least privilege: if the role lookup fails, show staff controls, never owner controls (F5) */
+    db.role=await q(sb.rpc('my_role')).catch(()=>'staff')||'staff';
     takeSnap();
   }
 
@@ -327,6 +329,16 @@ For any privacy question, message us on WhatsApp or through the Contact page.`
     return sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
   }
 
+  async function uploadVideo(file){
+    const type=file&&file.type;
+    const ext={'video/mp4':'mp4','video/webm':'webm'}[type];
+    if(!ext)throw new Error('Video must be MP4 or WebM');
+    if(file.size>30*1024*1024)throw new Error('Video is too large (max 30 MB)');
+    const path=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+    await q(sb.storage.from('product-images').upload(path,file,{contentType:type,cacheControl:'31536000'}),120000);
+    return sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+  }
+
   const uid=p=>p+Math.random().toString(36).slice(2,9);
   const money=n=>db.settings.currency+Number(n||0).toLocaleString('en-US',Number(n)%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumFractionDigits:0});
   /* today's date in Israel (sale / promo end dates are Jerusalem days, same as the database) */
@@ -352,7 +364,7 @@ For any privacy question, message us on WhatsApp or through the Contact page.`
   const img=(p,i=0)=>p.images&&p.images[i]?`<img src="${esc(p.images[i])}" alt="${esc(p.name)}" loading="lazy">`:art(p.category,i);
 
   const VERSION='4.1';
-  window.ECLAT={VERSION,get db(){return db},get errors(){return errors},sb,SUPABASE_URL,SUPABASE_KEY,save,loadStore,loadAdmin,placeOrder,checkPromo,subscribe,sendMessage,loadFeedback,sendFeedback,trackOrder,uploadImage,healthCheck,withRetry,
+  window.ECLAT={VERSION,get db(){return db},get errors(){return errors},sb,SUPABASE_URL,SUPABASE_KEY,save,loadStore,loadAdmin,placeOrder,checkPromo,subscribe,sendMessage,loadFeedback,sendFeedback,trackOrder,uploadImage,uploadVideo,healthCheck,withRetry,
     uid,money,effPrice,onSale,today,oneYear,checkGift,processReturn,toggleCancelOrder,receiveBatch,syncBatchDelta,addGiftCard,delMessage,delSubscriber,art,img,esc,CATEGORIES,DEFAULT_CATEGORIES,DEFAULT_CONTENT,addTeam,createTeamUser,removeTeam,
     optStock:p=>Array.isArray(p.options)&&p.options.length?p.options.reduce((a,o)=>a+(+o.stock||0),0):p.stock};
 })();

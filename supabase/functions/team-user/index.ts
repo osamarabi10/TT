@@ -1,7 +1,7 @@
 // MONCLLÉRA "team-user" function: lets an Owner create a staff/owner login directly from the Back Office.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const ALLOWED_ORIGINS = /^https:\/\/(eclat-olive\.vercel\.app|eclat-[a-z0-9-]+-kazounlara27-9757\.vercel\.app)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+const ALLOWED_ORIGINS = /^https:\/\/(eclat-olive\.vercel\.app|maison-eclat-roan\.vercel\.app|maison-eclat-[a-z0-9-]+-o-studio-s-projects\.vercel\.app|eclat-[a-z0-9-]+-kazounlara27-9757\.vercel\.app)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const corsFor = (req: Request) => {
   const origin = req.headers.get("origin") ?? "";
   return {

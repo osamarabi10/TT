@@ -105,7 +105,8 @@ function buildChrome(){
   $('#menuList').innerHTML=NAV.map(([h,t])=>`<a href="${h}" ${t==='Sale'?'class="sale" ':''}data-close><span>${t}</span><span class="arr" aria-hidden="true">→</span></a>`).join('')+
     `<a href="#/gift-card" data-close><span>Gift Card</span><span class="arr" aria-hidden="true">→</span></a><div class="small" style="padding-top:16px"><a href="#/about" data-close>About MONCLLÉRA</a><a href="#/care" data-close>Jewelry Care Guide</a><a href="#/contact" data-close>Contact Us</a>${fbOn?'<a href="#/feedback" data-close>Feedback</a>':''}<a href="#/shipping" data-close>Shipping &amp; Delivery</a><a href="#/returns" data-close>Returns &amp; Refunds</a><a href="#/terms" data-close>Terms of Sale</a><a href="#/privacy" data-close>Privacy Policy</a></div>`;
   const c=content(),s=db().settings;
-  $('#announce').textContent=s.announcement;
+  /* the announcement bar was removed from the design; keep this guarded in case an old page still has it */
+  const an=$('#announce');if(an)an.textContent=s.announcement;
   const ff=$('#fbFoot');if(ff)ff.hidden=!fbOn;const tf=$('#trkFoot');if(tf)tf.hidden=!trackOn;const tb=$('#trkBtn');if(tb)tb.hidden=!trackOn;
   const bi=$('#bizInfo'),bp=[c.bizName,c.bizAddress,c.bizReg&&('Reg. no. '+c.bizReg),c.bizVat&&('VAT no. '+c.bizVat)].filter(Boolean);if(bi){bi.textContent=bp.join(' · ');bi.hidden=!bp.length}
   $('#footText').textContent=c.footerText||'';$('#footText').hidden=!c.footerText;
@@ -164,27 +165,30 @@ function card(p){
 const grid=list=>list.length?`<div class="grid">${list.map(card).join('')}</div>`:`<div class="empty">No pieces here yet.</div>`;
 
 /* ---------- pages ---------- */
+/* hero background: a silent looping film of rings, bracelets and necklaces; the poster shows if the film is missing or motion is reduced */
+function heroVideo(){
+  const v=content().heroVideo;
+  /* an admin-uploaded film wins; otherwise the built-in sequence: ring, bracelet and pendant fade up out of black, push in slowly, a gold light sweeps across (pure CSS, see .hero-seq) */
+  if(v)return `<div class="hero-art hero-video" aria-hidden="true"><video autoplay muted loop playsinline preload="auto" poster="assets/img/landing-poster.webp"><source src="${esc(v)}" type="${/\.webm(\?|$)/i.test(v)?'video/webm':'video/mp4'}"></video></div>`;
+  return `<div class="hero-art hero-seq" aria-hidden="true"><div class="hs hs1"><img src="assets/img/landing-ring-1600.webp" alt=""></div><div class="hs hs2"><img src="assets/img/landing-bracelet-1600.webp" alt=""></div><div class="hs hs3"><img src="assets/img/landing-necklace-1600.webp" alt=""></div></div>`;
+}
+/* first screen: logo, brand name, the film behind them, and the three category tiles. Nothing else, so it stays calm. */
+const LANDING_ART={rings:'assets/img/landing-ring',bracelets:'assets/img/landing-bracelet',necklaces:'assets/img/landing-necklace'};
+function landing(){
+  return `<section class="landing" aria-label="MONCLLÉRA">
+    ${heroVideo()}
+    <div class="landing-brand"><img class="landing-mark" src="assets/moncllera-mark.png?v=2" alt="" width="720" height="561" fetchpriority="high"><h1 class="landing-name">MONCLLÉRA</h1><span class="landing-rule" aria-hidden="true"><i></i>✦<i></i></span></div>
+    <nav class="landing-cats" aria-label="Shop by category">${CATEGORIES.map((k,i)=>{const pic=k.image||LANDING_ART[k.id]||CAT_PHOTO[k.id];
+      return `<a class="lcat" href="#/shop/${esc(k.id)}"><span class="lcat-art">${pic?rImg(pic,'(min-width:800px) 30vw, 33vw','alt=""'):art(k.id,i)}</span><span class="lcat-name">${esc(k.name)}<b aria-hidden="true">›</b></span></a>`}).join('')}</nav>
+  </section>`;
+}
 function home(){
   const best=visible().filter(p=>p.best).slice(0,4),neu=visible().filter(p=>p.isNew).slice(0,4),c=content();
   return `
-  <section class="hero">
-    ${heroSlides(c)}
-    <div class="hero-text">
-      ${c.heroEyebrow?`<span class="eyebrow">${esc(c.heroEyebrow)}</span>`:''}
-      <h1>${esc(c.heroTitle)}</h1>
-      <p class="muted" style="max-width:420px">${esc(c.heroText)}</p>
-      <div class="hero-cta"><a class="btn" href="#/shop/all">Shop the collection <span class="arr" aria-hidden="true">→</span></a><a class="link-quiet" href="#/new">New arrivals</a></div>
-    </div>
-  </section>
+  ${landing()}
   ${linesOf(c.promises).length?`<div class="promises">
     ${linesOf(c.promises).map(l=>{const [a,b]=l.split('|');return `<div><strong>${esc(a)}</strong><span>${esc(b||'')}</span></div>`}).join('')}
   </div>`:''}
-  <section class="block wrap">
-    <div class="sec-head"><div><span class="eyebrow">Shop by category</span><h2>Find your piece</h2></div><a class="link" href="#/shop/all">Shop all</a></div>
-    <div class="cats">${CATEGORIES.map((k,i)=>`<a class="cat" href="#/shop/${esc(k.id)}"><div class="art">${(k.image||CAT_PHOTO[k.id])?rImg(k.image||CAT_PHOTO[k.id],'(min-width:800px) 33vw, 50vw','alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover"'):art(k.id,i)}</div><span>${esc(k.name)}</span></a>`).join('')}
-      <a class="cat" href="#/gift-card"><div class="art">${giftArt()}</div><span>Gift Card</span></a></div>
-  </section>
-  ${CATEGORIES.map(catFeature).join('')}
   <section class="block wrap" style="padding-top:0">
     <div class="sec-head"><div><span class="eyebrow">Loved most</span><h2>Best sellers</h2></div><a class="link" href="#/best">View all</a></div>${grid(best)}
   </section>
@@ -411,24 +415,6 @@ const rSrc=u=>isSet(u)?`${u}-${(IMGW[u.split('/').pop()]||IMG_DEF)[1]}.webp`:u;
 const rSet=u=>isSet(u)?(IMGW[u.split('/').pop()]||IMG_DEF).map(w=>`${u}-${w}.webp ${w}w`).join(', '):'';
 const rImg=(u,sizes,extra='')=>`<img src="${esc(rSrc(u))}"${isSet(u)?` srcset="${rSet(u)}" sizes="${sizes}"`:''} ${extra}>`;
 const CAT_PHOTO={rings:'assets/img/rings',bracelets:'assets/img/bracelets',necklaces:'assets/img/necklaces'};
-function heroSlides(c){
-  const main=rImg(c.heroImage||'assets/img/hero','100vw',`alt="${c.heroImage?'':'MONCLLÉRA moissanite ring'}" fetchpriority="high" style="width:100%;height:100%;object-fit:cover"`);
-  const it=((db().settings.strip)||[]).filter(x=>x&&x.active!==false&&x.image);
-  if(!it.length)return `<div class="hero-art">${main}</div>`;
-  const one=x=>{const inner=`<img src="${esc(x.image)}" alt="${esc(x.caption||'')}" draggable="false" style="width:100%;height:100%;object-fit:cover">${x.caption?`<span class="slide-cap">${esc(x.caption)}</span>`:''}`;
-    return x.link?`<a class="slide" href="${esc(x.link)}">${inner}</a>`:`<div class="slide">${inner}</div>`};
-  return `<div class="hero-art hero-slider"><div class="slides" id="slides" dir="ltr"><div class="slide slide-main">${main}</div>${it.map(one).join('')}</div>
-    <div class="dots" id="dots" dir="ltr">${[0,...it.map((_,i)=>i+1)].map(k=>`<button type="button" data-slide="${k}" aria-label="Picture ${k+1}" class="${k?'':'on'}"></button>`).join('')}</div></div>`}
-let heroT=0;
-function heroRun(){clearInterval(heroT);const el=$('#slides');if(!el)return;const n=el.children.length;if(n<2)return;
-  const dots=[...document.querySelectorAll('#dots button')];let i=0,hold=0;
-  const go=k=>{i=(k+n)%n;el.scrollTo({left:i*el.clientWidth,behavior:'smooth'})};
-  el.addEventListener('scroll',()=>{i=Math.round(el.scrollLeft/el.clientWidth);dots.forEach((d,j)=>d.classList.toggle('on',j===i))},{passive:true});
-  dots.forEach(d=>d.onclick=()=>{hold=Date.now()+6000;go(+d.dataset.slide)});
-  ['touchstart','pointerdown','wheel','mouseenter'].forEach(ev=>el.addEventListener(ev,()=>{hold=Date.now()+6000},{passive:true}));
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  heroT=setInterval(()=>{if(!document.body.contains(el)){clearInterval(heroT);return}if(Date.now()<hold||document.hidden)return;go(i+1)},4000)}
-
 /* ---------- previous / next page arrows under the header ----------
    They follow the order of the website: Home, Sale, Shop All, each category, New Arrivals, Best Sellers,
    then Gift Card, About, Care Guide, Contact (and Feedback when it is on).
@@ -580,10 +566,13 @@ function route(){
   else if(a==='accessibility')html=policyPage('accessibility');
   else html=home();
   app.innerHTML=campaignBanner(!a)+html;
+  document.body.classList.toggle('is-home',!a);
   if(a==='product'&&slideIn){slideIn=false;document.documentElement.classList.add('sliding');app.classList.remove('slide-up');void app.offsetWidth;app.classList.add('slide-up');setTimeout(()=>{app.classList.remove('slide-up');document.documentElement.classList.remove('sliding')},1400)}
   document.querySelectorAll('#mainNav a').forEach(x=>x.classList.toggle('on',x.getAttribute('href')===(location.hash&&location.hash!=='#'?location.hash:'#/')));
-  bind(a,b);window.scrollTo(0,0);closeDrawers();waFloat(a);toTopRefresh();if(!a)heroRun();pageNavDraw(a,b);fbBind();trackBind();if(!a||a==='feedback'){fbPaint();fbLoad(a==='feedback')}
+  bind(a,b);window.scrollTo(0,0);closeDrawers();waFloat(a);toTopRefresh();pageNavDraw(a,b);fbBind();trackBind();if(!a||a==='feedback'){fbPaint();fbLoad(a==='feedback')}
 }
+/* home header is see-through over the film; it turns solid once the visitor scrolls */
+addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>40),{passive:true});
 function bind(a,b){
   document.querySelectorAll('[data-wish]').forEach(x=>x.onclick=e=>{e.preventDefault();toggleWish(x.dataset.wish)});
   const sf=$('#searchForm');if(sf){const i=sf.q;if(!b)setTimeout(()=>i.focus(),50);sf.onsubmit=e=>{e.preventDefault();location.hash='#/search/'+encodeURIComponent(i.value.trim())}}
@@ -630,8 +619,7 @@ app.innerHTML='<div class="empty">Loading…</div>';
 L.loadStore().then(()=>{
   buildChrome();
   cart=cart.filter(l=>{if(l.gift)return true;const p=product(l.productId);if(!p)return false;if(!l.key)l.key=l.productId;return hasOpts(p)?p.options.some(o=>o.name===l.option):!l.option});
-  renderCart();wishCount();pageNavInit();backToTopInit();route();fbLoad(true);trackProbe();
-}).catch(()=>{app.innerHTML='<div class="wrap empty"><p>The shop could not load. Please check your connection and refresh.</p></div>'});
+  renderCart();wishCount();pageNavInit();backToTopInit();route();fbLoad(true);trackProbe();}).catch(()=>{app.innerHTML='<div class="wrap empty"><p>The shop could not load. Please check your connection and refresh.</p></div>'});
 /* ---------- product preview: hover -> preview, click -> pin preview (no navigation), click big image -> product page ---------- */
 const canHover=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
 const pImg=p=>p&&p.images&&p.images[0];
