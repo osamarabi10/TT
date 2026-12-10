@@ -40,7 +40,7 @@ test('Security: esc() neutralizes XSS payloads', () => {
   assert.ok(!escaped.includes('<script>'));
 });
 
-test('Pricing & Timezone: onSale() and effPrice() respect sale end dates in Beirut time', () => {
+test('Pricing & Timezone: onSale() and effPrice() respect sale end dates in Jerusalem time', () => {
   const L = createEclatContext();
   const today = L.today();
   assert.match(today, /^\d{4}-\d{2}-\d{2}$/);
@@ -98,7 +98,7 @@ test('Resilience: withRetry() retries transient network failures with exponentia
   assert.equal(attempts, 1, 'Business logic errors must not be retried');
 });
 
-test('Back Office: oneYear() and toggleCancelOrder() work cleanly', async () => {
+test('Back Office: oneYear(), fiveYears() and toggleCancelOrder() work cleanly', async () => {
   let calledRpc = null;
   const L = createEclatContext(async (fnName, args) => {
     calledRpc = { fnName, args };
@@ -106,8 +106,11 @@ test('Back Office: oneYear() and toggleCancelOrder() work cleanly', async () => 
   });
   const today = L.today();
   const nextYear = L.oneYear();
+  const inFiveYears = L.fiveYears();
   assert.match(nextYear, /^\d{4}-\d{2}-\d{2}$/);
+  assert.match(inFiveYears, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(Number(nextYear.slice(0, 4)), Number(today.slice(0, 4)) + 1);
+  assert.equal(Number(inFiveYears.slice(0, 4)), Number(today.slice(0, 4)) + 5);
 
   const res = await L.toggleCancelOrder('ECLAT-1001', 'Cancelled');
   assert.equal(calledRpc.fnName, 'toggle_cancel_order');
@@ -117,7 +120,7 @@ test('Back Office: oneYear() and toggleCancelOrder() work cleanly', async () => 
 });
 
 test('Syntax & Integrity: app.js, admin.js, data.js, and sw.js parse without syntax errors and contain no inline modal onclicks', () => {
-  for (const file of ['data.js', 'app.js', 'admin.js', 'sw.js']) {
+  for (const file of ['data.js', 'app.js', 'admin.js', 'sw.js', 'i18n.js', 'policies-he.js']) {
     const src = fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8');
     assert.doesNotThrow(() => new vm.Script(src, { filename: file }), `${file} should have valid JS syntax`);
     if (file === 'admin.js' || file === 'app.js') {

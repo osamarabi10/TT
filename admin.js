@@ -10,7 +10,7 @@ let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show
 const hasOpts=p=>Array.isArray(p.options)&&p.options.length>0;
 const pst=p=>L.optStock(p);
 const isOwner=()=>D().role!=='staff';
-const OWNER_ONLY=['promotions','reports','storefront','strip','campaigns','feedback','settings','activity'];
+const OWNER_ONLY=['promotions','reports','storefront','campaigns','feedback','settings','activity'];
 const digits=v=>String(v||'').replace(/\D/g,'');
 /* Israeli numbers -> WhatsApp format 972XXXXXXXXX: accepts +972 50 123 4567, 00972…, 050-123-4567 */
 const lbPhone=v=>{let n=digits(v);if(!n)return '';if(n.startsWith('00'))n=n.slice(2);if(n.startsWith('972'))return n.replace(/^9720/,'972');if(n.startsWith('0'))n=n.slice(1);return n.length>=8&&n.length<=9?'972'+n:n};
@@ -100,7 +100,7 @@ function watchOrders(){clearInterval(watchT);watchT=setInterval(async()=>{
   ding();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
   try{if(window.Notification&&Notification.permission==='granted')new Notification('🛍️ MONCLLÉRA',{body:msg,icon:'assets/favicon.svg',tag:'eclat-order'})}catch(e){}
   const act=(document.activeElement||{}).tagName;
-  const busy=$('#modal').classList.contains('open')||(location.hash||'').startsWith('#pos')||(ed&&ed.dirty)||campEdit||stripEdit||['INPUT','TEXTAREA','SELECT'].includes(act);
+  const busy=$('#modal').classList.contains('open')||(location.hash||'').startsWith('#pos')||(ed&&ed.dirty)||campEdit||['INPUT','TEXTAREA','SELECT'].includes(act);
   if(busy){
     data.forEach(o=>{if(!D().orders.some(x=>x.id===o.id))D().orders.push({id:o.id,total:+o.total||0,status:o.status||'Pending',created:+o.created||Date.now(),items:[]})});
     drawNav();
@@ -382,7 +382,7 @@ function salePreview(){const f=$('#saleForm'),box=$('#salePrev');if(!f||!box)ret
   const ex=ps[0],had=ps.filter(p=>p.salePrice&&+p.salePrice<+p.price).length;
   box.innerHTML=ps.length?`${ps.length} product${ps.length===1?'':'s'} will be ${pct}% cheaper — for example <strong>${esc(ex.name)}</strong> goes from ${money(ex.price)} to <strong>${money(Math.round(ex.price*(100-pct)/100))}</strong>.${had?` <span style="color:var(--danger)">${had} already ${had===1?'has':'have'} a sale price, which will be replaced.</span>`:''}`:'There are no products in this category.'}
 function cardsPanel(){return `
-  <div class="panel"><div class="row" style="justify-content:space-between;margin:0 0 8px"><h2 style="margin:0">Gift cards</h2><a class="sbtn" href="#storefront">Edit gift card profile</a></div><p class="muted" style="font-size:13px">Customers pay with a gift card at online checkout or in POS. Cards sold online, store credit from returns and cards you issue here all appear below. Every card is valid for one year from the purchase date.</p>
+  <div class="panel"><div class="row" style="justify-content:space-between;margin:0 0 8px"><h2 style="margin:0">Gift cards</h2><a class="sbtn" href="#storefront">Edit gift card profile</a></div><p class="muted" style="font-size:13px">Customers pay with a gift card at online checkout or in POS. Cards sold online, store credit from returns and cards you issue here all appear below. Every card is valid for five years from the purchase date.</p>
    <form class="row" id="gcNew"><input name="amount" type="number" min="1" step="0.01" placeholder="Amount" required style="width:100px"><input name="to" placeholder="For (name)"><input name="email" placeholder="Phone or email"><input name="note" placeholder="Note, e.g. paid cash in store"><button class="btn">Issue gift card</button></form>
    ${D().giftCards.length?`<table><tr><th>Code</th><th>Amount</th><th>Balance</th><th>Valid until</th><th>For</th><th>From / note</th><th>Order</th><th></th></tr>${[...D().giftCards].reverse().map(g=>{const w=giftWaiting(g);return `<tr><td><strong>${esc(g.code)}</strong>${w?' <span class="pill s-warn">awaiting order payment</span>':''}</td><td>${money(g.amount)}</td><td>${+g.balance>0?(gcExpired(g)?'<span class="muted">'+money(g.balance)+' · expired</span>':money(g.balance)):'<span class="muted">used</span>'}</td><td>${gcDate(g.expires)}</td><td>${esc(g.to||'')}${g.email?' · '+esc(g.email):''}</td><td style="font-size:13px">${esc(g.from||'')}${g.message?' · '+esc(g.message):''}</td><td>${esc(g.orderId||'')}</td><td>${+g.balance>0?`<button class="sbtn" data-gprint="${esc(g.code)}">Print card</button>`:''}</td></tr>`}).join('')}</table>`:'<p class="muted">None yet.</p>'}</div>`}
 function reports(){
@@ -412,7 +412,7 @@ function settings(){const s=D().settings,samples=D().products.filter(p=>/^Sample
   <div class="two"><div class="field"><label>Free shipping from</label><input name="freeShipping" type="number" min="0" value="${s.freeShipping}"></div>
   <div class="field"><label>Cash on delivery fee (0 = none)</label><input name="codFee" type="number" min="0" value="${s.codFee||0}"></div></div>
   <div class="field"><label>WhatsApp number for orders (Israel: 972 + number, e.g. 972501234567 — a local 050-123-4567 also works)</label><input name="whatsapp" inputmode="tel" value="${esc(s.whatsapp||'')}"></div>
-  <div class="field"><label>Delivery areas — one per line as <em>Area = fee</em>. Leave empty to use the single shipping fee above.</label><textarea name="zones" rows="5" placeholder="Beirut = 3&#10;Mount Lebanon = 4&#10;North = 5&#10;South = 5&#10;Bekaa = 5">${esc((s.zones||[]).map(z=>z.name+' = '+z.fee).join('\n'))}</textarea>
+  <div class="field"><label>Delivery areas — one per line as <em>Area = fee</em>. Leave empty to use the single shipping fee above.</label><textarea name="zones" rows="5" placeholder="Center = 30&#10;Jerusalem = 35&#10;North = 35&#10;South = 40&#10;Eilat = 50">${esc((s.zones||[]).map(z=>z.name+' = '+z.fee).join('\n'))}</textarea>
    <span class="muted" style="font-size:12px">Customers pick their area at checkout. Free shipping above still applies.</span></div>
   <button class="btn">Save settings</button></form>
   <div class="panel" style="max-width:560px"><h2>Team</h2><p class="muted" style="font-size:13px"><strong>Owner</strong>: everything. <strong>Staff</strong>: orders, POS, products, inventory, customers — no settings, storefront, promotions or reports.<br>Enter an email and password to create a new login right here (requires the <code>team-user</code> Edge Function), or leave password empty if their Supabase login already exists.</p>
@@ -438,17 +438,14 @@ const vidField=(key,label,val,hint='')=>`<div class="field"><label>${label}</lab
   <input type="file" accept="video/mp4,video/webm" data-cvid="${key}">${val?`<button type="button" class="sbtn" data-cimgdel="${key}">Remove</button>`:''}</div>${hint?`<p class="muted" style="font-size:12px;margin:4px 0 0">${hint}</p>`:''}</div>`;
 function storefront(){const c=D().settings.content,f=(k,l,rows)=>rows?`<div class="field"><label>${l}</label><textarea name="${k}" rows="${rows}">${esc(c[k]||'')}</textarea></div>`:`<div class="field"><label>${l}</label><input name="${k}" value="${esc(c[k]||'')}"></div>`;
   const tab=(k,icon,label,n)=>`<button type="button" class="ptab ${sfTab===k?'on':''}" data-sftab="${k}"><span style="font-size:24px;line-height:1">${icon}</span><strong>${label}</strong><span class="muted" style="font-size:13px">${n}</span></button>`;
-  const nPic=stripItems().filter(x=>x.active!==false).length,nCamp=camps().filter(x=>campState(x)[0]==='Live').length;
+  const nCamp=camps().filter(x=>campState(x)[0]==='Live').length;
   const header=`<h1>Storefront</h1><p class="muted">Everything customers see and read on the website. Changes go live as soon as you save. <a class="link" href="index.html" target="_blank">Open the store</a></p>
-  <div class="ptabs">${tab('texts','✨','Texts & sections',CATEGORIES.length+' categories')}${tab('strip','🖼️','Home pictures',nPic?nPic+' showing':'main photo only')}${tab('campaigns','📣','Campaigns / Banners',nCamp?nCamp+' live':'none live')}</div>`;
-  if(sfTab==='strip')return header+stripPage(true);
+  <div class="ptabs two">${tab('texts','✨','Texts & sections',CATEGORIES.length+' categories')}${tab('campaigns','📣','Campaigns / Banners',nCamp?nCamp+' live':'none live')}</div>`;
   if(sfTab==='campaigns')return header+campaigns(true);
   return header+`
   <form id="cmsForm">
   <div class="panel" style="max-width:720px"><h2>Top of the home page</h2>
-   <div class="field"><label>Announcement bar</label><input name="announcement" value="${esc(D().settings.announcement||'')}"></div>
-   ${f('heroEyebrow','Small line above the title')}${f('heroTitle','Big title')}${f('heroText','Text under the title',3)}
-   ${imgField('heroImage','Main photo',c.heroImage,'Recommended: 1200 × 1200 px (1:1 square) or 1200 × 900 px (4:3). Auto-resized to max 1200 px.')}${vidField('heroVideo','Hero video (optional)',c.heroVideo,'MP4 or WebM, under 30 MB, about 10–20 seconds, silent, looping. Plays on the home page instead of the built-in film. Leave empty to use the built-in film.')}
+   ${vidField('heroVideo','Hero video (optional)',c.heroVideo,'MP4 or WebM, under 30 MB, about 10–20 seconds, silent, looping. Plays on the home page instead of the built-in sequence. Leave empty to use the built-in sequence.')}
    ${f('promises','Promise strip — one per line as Title|short text',5)}</div>
   <div class="panel" style="max-width:720px"><h2>Story block (home page)</h2>${f('storyEyebrow','Small line')}${f('storyTitle','Title')}${f('storyText','Text (blank line = new paragraph)',4)}${imgField('storyImage','Photo',c.storyImage,'Recommended: 960 × 1200 px (4:5 portrait). Auto-resized to max 1200 px.')}</div>
   <div class="panel" style="max-width:720px"><h2>About page</h2>${f('aboutTitle','Title')}${f('aboutText','Text (blank line = new paragraph)',8)}${imgField('aboutImage','Photo',c.aboutImage,'Recommended: 960 × 1200 px (4:5 portrait). Auto-resized to max 1200 px.')}</div>
@@ -476,11 +473,11 @@ function storefront(){const c=D().settings.content,f=(k,l,rows)=>rows?`<div clas
      <button class="sbtn" data-catmv="${i}" data-d="-1" ${i?'':'disabled'}>↑</button><button class="sbtn" data-catmv="${i}" data-d="1" ${i<CATEGORIES.length-1?'':'disabled'}>↓</button>
      <button class="sbtn danger" data-catdel="${i}" ${n?'disabled title="Move its products to another category first"':''}>Delete</button></td></tr>`}).join('')}</table>
    <form class="row" id="catNew" style="margin-top:12px"><input name="name" placeholder="New category, e.g. Hair accessories" required><button class="btn">Add category</button></form></div>`}
-function cmsSync(){const f=$('#cmsForm');if(!f)return;const d=Object.fromEntries(new FormData(f));D().settings.announcement=d.announcement;delete d.announcement;Object.assign(D().settings.content,d)}
+function cmsSync(){const f=$('#cmsForm');if(!f)return;const d=Object.fromEntries(new FormData(f));if('announcement' in d){D().settings.announcement=d.announcement;delete d.announcement}Object.assign(D().settings.content,d)}
 function saveCats(){cmsSync();D().settings.categories=CATEGORIES.map(c=>({...c}));L.save();render()}
 
 /* ---------- POS: in-store till + manual (Instagram / WhatsApp / phone) orders ---------- */
-const PAY_METHODS=['Cash','Card','Bank transfer','Whish','OMT'];
+const PAY_METHODS=['Cash','Card','Bit','PayBox','Bank transfer'];
 const r2=n=>Math.round((+n||0)*100)/100;
 const sm=v=>v<-0.004?'−'+money(-v):money(v); /* signed money */
 const ld=t=>{try{return new Date(+t).toLocaleDateString('en-CA',{timeZone:'Asia/Jerusalem'})}catch(e){const x=new Date(+t);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}};
@@ -544,7 +541,7 @@ function posPage(){
      <datalist id="posCustNames">${custs.map(c=>`<option value="${esc(c.name)}">${esc(c.phone||c.city||'')}</option>`).join('')}</datalist>
      <datalist id="posCustPhones">${custs.filter(c=>c.phone).map(c=>`<option value="${esc(c.phone)}">${esc(c.name)}</option>`).join('')}</datalist>
      <div class="two"><div class="field"><label>Customer name ${manual?'':'(optional)'}</label><input data-pf="name" list="posCustNames" value="${v('name')}" ${manual?'required':''}></div>
-     <div class="field"><label>Phone ${manual?'':'(optional)'}</label><input data-pf="phone" list="posCustPhones" type="tel" value="${v('phone')}" placeholder="70 123 456" ${manual?'required':''}></div></div>
+     <div class="field"><label>Phone ${manual?'':'(optional)'}</label><input data-pf="phone" list="posCustPhones" type="tel" value="${v('phone')}" placeholder="050-123-4567" ${manual?'required':''}></div></div>
      ${manual?`<div class="field"><label>Address</label><input data-pf="address" value="${v('address')}" required></div>
       ${(D().settings.zones||[]).length?`<div class="field"><label>Delivery area</label><select id="posZone" required><option value="">Choose area</option>${D().settings.zones.map(z=>`<option ${z.name===pos.zone?'selected':''}>${esc(z.name)}</option>`).join('')}</select></div>`:''}
       <div class="two"><div class="field"><label>City</label><input data-pf="city" value="${v('city')}" required></div><div class="field"><label>Source</label><select data-pf="source">${['Instagram','WhatsApp','Phone','TikTok','Other'].map(x=>`<option ${f.source===x?'selected':''}>${x}</option>`).join('')}</select></div></div>`:''}
@@ -552,7 +549,7 @@ function posPage(){
       <select id="posDiscType" style="min-height:44px;border:1px solid var(--hairline);border-radius:2px;padding:0 8px"><option value="$" ${pos.discType==='$'?'selected':''}>${esc(D().settings.currency)}</option><option value="%" ${pos.discType==='%'?'selected':''}>%</option></select></div></div>
      <div class="field"><label>Gift card</label><div style="display:flex;gap:8px"><input id="posGift" value="${pos.gift?esc(pos.gift.code):''}" placeholder="GC-XXXXXXXX" ${pos.gift?'disabled':''} style="flex:1;min-height:44px;padding:0 12px;border:1px solid var(--hairline);border-radius:2px">
       <button type="button" class="sbtn" id="posGiftBtn">${pos.gift?'Remove':'Apply'}</button></div>${pos.gift?`<span class="muted" style="font-size:12px">Balance ${money(pos.gift.balance)}</span>`:''}</div>
-     ${manual?`<div class="field"><label>Payment</label><select id="posManualPay" style="width:100%;min-height:44px;border:1px solid var(--hairline);border-radius:2px;padding:0 8px"><option value="Cash on delivery" ${pos.manualPay==='Cash on delivery'?'selected':''}>Cash on delivery (Pending)</option>${['Whish','OMT','Bank transfer','Card','Cash'].map(m=>`<option value="${m}" ${pos.manualPay===m?'selected':''}>Paid · ${m}</option>`).join('')}</select></div>`:`<div class="field"><label>Payment</label>${pos.pays.map((p,i)=>`<div style="display:flex;gap:8px;margin-bottom:6px"><select data-pm="${i}" style="flex:1;min-height:44px;border:1px solid var(--hairline);border-radius:2px;padding:0 8px">${PAY_METHODS.map(m=>`<option ${m===p.method?'selected':''}>${m}</option>`).join('')}</select>
+     ${manual?`<div class="field"><label>Payment</label><select id="posManualPay" style="width:100%;min-height:44px;border:1px solid var(--hairline);border-radius:2px;padding:0 8px"><option value="Cash on delivery" ${pos.manualPay==='Cash on delivery'?'selected':''}>Cash on delivery (Pending)</option>${['Bit','PayBox','Bank transfer','Card','Cash'].map(m=>`<option value="${m}" ${pos.manualPay===m?'selected':''}>Paid · ${m}</option>`).join('')}</select></div>`:`<div class="field"><label>Payment</label>${pos.pays.map((p,i)=>`<div style="display:flex;gap:8px;margin-bottom:6px"><select data-pm="${i}" style="flex:1;min-height:44px;border:1px solid var(--hairline);border-radius:2px;padding:0 8px">${PAY_METHODS.map(m=>`<option ${m===p.method?'selected':''}>${m}</option>`).join('')}</select>
         <input data-pa="${i}" type="number" min="0" step="0.01" value="${pos.pays.length===1?t.due:esc(p.amount)}" ${pos.pays.length===1?'readonly title="Whole amount"':''} style="width:110px;min-height:44px;padding:0 10px;border:1px solid var(--hairline);border-radius:2px">${pos.pays.length>1?`<button type="button" class="sbtn danger" data-pdelpay="${i}" aria-label="Remove payment">✕</button>`:''}</div>`).join('')}
        <button type="button" class="sbtn" id="posSplit">+ Split payment</button></div>
       ${pos.pays.some(p=>p.method==='Cash')?`<div class="field"><label>Cash received from customer</label><input id="posRecv" type="number" min="0" step="0.01" value="${esc(pos.received)}" placeholder="e.g. 100" style="min-height:44px;padding:0 12px;border:1px solid var(--hairline);border-radius:2px;width:100%">
@@ -960,7 +957,7 @@ function orderModal(id){const o=D().orders.find(o=>String(o.id)===String(id));if
   ${(o.returns||[]).map(r=>`<tr><td style="color:var(--danger)">Return ${date(r.date)} · ${r.items.map(i=>esc(i.name)+' × '+i.qty).join(', ')} · ${esc(r.method)}${r.note?' · '+esc(r.note):''}</td><td style="text-align:right;color:var(--danger)">−${money(r.amount)}</td></tr>`).join('')}</table>
   ${o.staff?`<p class="muted" style="font-size:13px">Served by ${esc(o.staff)}</p>`:''}${cardsBox(o)}
   <div class="two" style="margin-top:16px"><div class="field"><label>Delivery address</label><input id="oAddr" value="${esc(o.address||'')}"></div><div class="field"><label>Order note</label><input id="oNote" value="${esc(o.note||'')}" placeholder="Optional note"></div></div>
-  <div class="two"><div class="field"><label>Courier</label><input id="oCourier" value="${esc(o.courier||'')}" placeholder="e.g. Wakilni, Toters, own driver"></div><div class="field"><label>Tracking number</label><input id="oTrack" value="${esc(o.tracking||'')}"></div></div>
+  <div class="two"><div class="field"><label>Courier</label><input id="oCourier" value="${esc(o.courier||'')}" placeholder="e.g. Israel Post, HFD, Cheetah, own driver"></div><div class="field"><label>Tracking number</label><input id="oTrack" value="${esc(o.tracking||'')}"></div></div>
   <div class="row"><button class="btn" id="oSave">Save</button><button class="sbtn" id="oPrint">Print invoice</button><button class="sbtn" id="oRcpt">Print receipt</button>${o.status!=='Cancelled'&&o.items.some((i,k)=>i.productId&&i.qty-returnedQty(o,k)>0)?'<button class="sbtn" id="oReturn">Return / refund</button>':''}
    ${digits(c.phone)?`<a class="sbtn" style="display:inline-flex;align-items:center" target="_blank" rel="noopener" id="waConf" href="${waTo(c,WA_MSG.confirm(o,c))}">WhatsApp: confirm</a><a class="sbtn" style="display:inline-flex;align-items:center" target="_blank" rel="noopener" id="waShip" href="${waTo(c,WA_MSG.shipped(o,c))}">WhatsApp: shipped</a><a class="sbtn" style="display:inline-flex;align-items:center" target="_blank" rel="noopener" id="waDeliv" href="${waTo(c,WA_MSG.delivered(o,c))}">WhatsApp: delivered</a>`:'<span class="muted" style="font-size:13px">No phone number for WhatsApp</span>'}
    <button class="sbtn" data-close-modal>Close</button></div>`;$('#modal').classList.add('open');
@@ -1092,7 +1089,7 @@ function campaigns(embed){const list=camps(),live=list.find(c=>campState(c)[0]==
 function campForm(){const c=campEdit;
   return `<form class="panel" id="campForm" style="max-width:720px"><h2>${c.id?'Edit banner':'New banner'}</h2>
    <div class="field"><label>Headline *</label><input name="title" required maxlength="80" value="${esc(c.title||'')}" placeholder="e.g. Mother's Day — 15% off necklaces"></div>
-   <div class="field"><label>Small text</label><input name="text" maxlength="160" value="${esc(c.text||'')}" placeholder="e.g. Use code MOM15 at checkout · free delivery over $75"></div>
+   <div class="field"><label>Small text</label><input name="text" maxlength="160" value="${esc(c.text||'')}" placeholder="e.g. Use code MOM15 at checkout · free delivery over ₪500"></div>
    <div class="two"><div class="field"><label>Button text</label><input name="button" maxlength="30" value="${esc(c.button||'')}" placeholder="Shop now"></div>
     <div class="field"><label>Button goes to</label><select name="link"><option value="">— no button —</option>${LINKS.map(([v,n])=>`<option value="${v}" ${v===c.link?'selected':''}>${n}</option>`).join('')}${CATEGORIES.map(k=>`<option value="#/shop/${esc(k.id)}" ${'#/shop/'+k.id===c.link?'selected':''}>Category: ${esc(k.name)}</option>`).join('')}</select></div></div>
    <div class="two"><div class="field"><label>Starts</label><input type="date" name="starts" value="${esc(c.starts||'')}"></div><div class="field"><label>Ends</label><input type="date" name="ends" value="${esc(c.ends||'')}"></div></div>
@@ -1117,46 +1114,6 @@ document.addEventListener('submit',e=>{if(e.target.id!=='campForm')return;e.prev
   if(!String(c.title||'').trim())return toast('Add a headline');if(c.starts&&c.ends&&c.starts>c.ends)return toast('The end date is before the start date');
   const row={id:c.id||L.uid('cp'),title:c.title.trim(),text:(c.text||'').trim(),button:c.link?(c.button||'Shop now').trim():'',link:c.link||'',starts:c.starts||'',ends:c.ends||'',style:c.style||'pink',where:c.where||'home',image:c.image||'',active:c.active!==false};
   const list=camps(),i=list.findIndex(x=>x.id===row.id);i<0?list.unshift(row):list[i]=row;campEdit=null;L.save();render();toast('Banner saved')});
-
-/* ---------- home strip: a moving row of pictures at the top of the home page ---------- */
-const stripItems=()=>D().settings.strip||(D().settings.strip=[]);
-const stripLinkName=v=>{if(!v)return 'Nothing, just a picture';const l=LINKS.find(x=>x[0]===v);if(l)return 'Opens: '+l[1];
-  if(v.startsWith('#/shop/')){const c=CATEGORIES.find(k=>'#/shop/'+k.id===v);return 'Opens category: '+(c?c.name:v)}
-  if(v.startsWith('#/product/')){const p=D().products.find(p=>'#/product/'+p.id===v);return 'Opens product: '+(p?p.name:v)}return v};
-let stripEdit=null;
-function stripPage(embed){const list=stripItems();
-  return `${embed?'':'<h1>Home pictures</h1>'}<p class="muted">The big picture at the top of your home page, above “A special touch for every look”, slides through these pictures by itself. Your MONCLLÉRA logo photo is always the first one. Each picture you add can open a category, a product, a page, or nothing at all. Recommended: 1200 × 1200 px (1:1 square) or 960 × 1200 px (4:5 portrait).</p>
-  <div class="row"><button class="btn" id="stripNew">+ Add a picture</button>${list.filter(x=>x.active!==false).length?'':''}</div>
-  ${stripEdit?stripForm():''}
-  <div class="panel"><div class="row" style="margin:0;gap:12px;align-items:center"><img src="${esc(D().settings.content.heroImage||'assets/img/hero-1280.webp')}" alt="" style="width:64px;height:64px;object-fit:contain;background:var(--sage);border-radius:6px"><div><strong>MONCLLÉRA main photo</strong> <span class="pill s-ok">Always first</span><br><span class="muted" style="font-size:13px">Change it in Storefront → Main photo.</span></div></div></div>
-  ${list.length?`<div class="panel"><h2>Pictures that slide after it, in this order</h2>${list.map((x,i)=>`<div class="row" style="justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--hairline)">
-    <div class="row" style="margin:0;gap:12px;flex:1;min-width:200px"><img src="${esc(x.image)}" alt="" style="width:64px;height:80px;object-fit:cover;border-radius:6px"><div><strong>${esc(x.caption||'No caption')}</strong> ${x.active===false?'<span class="pill">Hidden</span>':'<span class="pill s-ok">Showing</span>'}<br><span class="muted" style="font-size:13px">${esc(stripLinkName(x.link))}</span></div></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="sbtn" data-smv="${i}" data-d="-1" ${i?'':'disabled'} aria-label="Move earlier">←</button><button class="sbtn" data-smv="${i}" data-d="1" ${i<list.length-1?'':'disabled'} aria-label="Move later">→</button>
-     <button class="sbtn" data-stog="${i}">${x.active===false?'Show':'Hide'}</button><button class="sbtn" data-sedit="${i}">Edit</button><button class="sbtn danger" data-sdel="${i}">Delete</button></div></div>`).join('')}</div>`:
-   '<div class="panel muted">No extra pictures yet, so your home page shows only the MONCLLÉRA photo. Press <strong>+ Add a picture</strong>. For example: a photo of your new rings that opens the Rings category.</div>'}`}
-function stripForm(){const x=stripEdit;
-  return `<form class="panel" id="stripForm" style="max-width:720px"><h2>${x.id?'Edit picture':'New picture'}</h2>
-   <div class="field"><label>1 · Picture *</label><div class="row" style="margin:0">${x.image?`<img src="${esc(x.image)}" alt="" style="width:80px;height:100px;object-fit:cover;border-radius:6px">`:''}<input type="file" accept="image/*" id="stripImg"></div><p class="muted" style="font-size:12px;margin:4px 0 0">Recommended: 1200 × 1200 px (1:1 square) or 960 × 1200 px (4:5 portrait). Auto-resized to max 1200 px.</p></div>
-   <div class="field"><label>2 · When a customer taps it, open…</label><select name="link"><option value="">Nothing, just a picture</option>
-    <optgroup label="Pages">${LINKS.map(([v,n])=>`<option value="${v}" ${v===x.link?'selected':''}>${n}</option>`).join('')}</optgroup>
-    <optgroup label="Categories">${CATEGORIES.map(k=>`<option value="#/shop/${esc(k.id)}" ${'#/shop/'+k.id===x.link?'selected':''}>${esc(k.name)}</option>`).join('')}</optgroup>
-    <optgroup label="Products">${D().products.filter(p=>!p.hidden).map(p=>`<option value="#/product/${esc(p.id)}" ${'#/product/'+p.id===x.link?'selected':''}>${esc(p.name)}</option>`).join('')}</optgroup></select></div>
-   <div class="field"><label>3 · Words on the picture <span class="muted">(optional)</span></label><input name="caption" maxlength="40" value="${esc(x.caption||'')}" placeholder="e.g. New rings"></div>
-   <div class="row" style="margin-top:12px"><button class="btn">Save picture</button><button type="button" class="sbtn" id="stripCancel">Cancel</button></div></form>`}
-function stripRead(){const f=$('#stripForm');if(f&&stripEdit)Object.assign(stripEdit,Object.fromEntries(new FormData(f)))}
-document.addEventListener('change',e=>{const t=e.target;
-  if(t.id==='stripImg'&&t.files[0]){stripRead();toast('Uploading picture…');shrink(t.files[0]).then(b=>L.uploadImage(b)).then(u=>{stripEdit.image=u;render();toast('Picture added')}).catch(err=>toast('Upload failed: '+(err.message||err)))}});
-document.addEventListener('click',e=>{const t=e.target,list=D().settings&&D().settings.strip;
-  if(t.id==='stripNew'){stripEdit={active:true,link:'',caption:'',image:''};render()}
-  if(t.id==='stripCancel'){stripEdit=null;render()}
-  if(t.dataset.sedit!=null){stripEdit={...list[+t.dataset.sedit]};render();scrollTo(0,0)}
-  if(t.dataset.stog!=null){const x=list[+t.dataset.stog];x.active=x.active===false;L.save();render();toast(x.active===false?'Picture hidden':'Picture is showing')}
-  if(t.dataset.sdel!=null&&confirm('Delete this picture?')){list.splice(+t.dataset.sdel,1);L.save();render()}
-  if(t.dataset.smv!=null){const i=+t.dataset.smv,j=i+ +t.dataset.d;[list[i],list[j]]=[list[j],list[i]];L.save();render()}});
-document.addEventListener('submit',e=>{if(e.target.id!=='stripForm')return;e.preventDefault();stripRead();const x=stripEdit;
-  if(!x.image)return toast('Add a picture first');
-  const row={id:x.id||L.uid('st'),image:x.image,link:x.link||'',caption:(x.caption||'').trim(),active:x.active!==false};
-  const list=stripItems(),i=list.findIndex(y=>y.id===row.id);i<0?list.push(row):list[i]=row;stripEdit=null;L.save();render();toast('Picture saved')});
 
 /* ---------- customer feedback: approve what shows on the website ---------- */
 const fbStars=n=>{n=Math.max(0,Math.min(5,+n||0));return '★'.repeat(n)+'<span style="opacity:.25">'+'★'.repeat(5-n)+'</span>'};
@@ -1286,7 +1243,7 @@ async function secCheck(){const el=$('#secDb');if(!el||!L.SUPABASE_URL||!L.SUPAB
     el.innerHTML=r.ok?'<span class="pill s-bad">Run ECLAT-UPGRADE-11.sql</span>':'<span class="pill s-ok">Protected</span>';
   }catch(e){el.innerHTML='<span class="muted">Offline</span>'}}
 function render(){let k=(location.hash||'#overview').slice(1);if(!isOwner()&&OWNER_ONLY.includes(k))k='overview';
-  if(k==='strip'||k==='campaigns'){sfTab=k;k='storefront'}
+  if(k==='campaigns'){sfTab=k;k='storefront'}
   drawNav();const fn={overview,pos:posPage,close:dayClose,activity,products,inventory,orders,customers,feedback:feedbackPage,promotions,reports,storefront,settings}[k]||overview;
   view.innerHTML=fn();cardify();if(k==='overview'||!PAGES[k])alertsDraw();if(k==='settings')secCheck();document.querySelectorAll('#anav a').forEach(a=>a.classList.toggle('on',a.dataset.p===k||(!PAGES[k]&&a.dataset.p==='overview')));
   const on=$('#anav a.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}

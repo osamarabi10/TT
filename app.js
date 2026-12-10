@@ -120,41 +120,6 @@ $('#newsForm').onsubmit=async e=>{e.preventDefault();const f=e.target;
 
 /* ---------- pieces ---------- */
 const visible=()=>db().products.filter(p=>!p.hidden);
-/* category showcase: big banner + subcategory menu + up to 8 pieces (alternates sides).
-   Hover / focus / tap a subcategory -> banner image cross-fades to that subcategory and the grid filters to it.
-   Subcategories: k.subs from Settings, else CAT_SUBS below. Each: {name, q (words matched in product names, | = or), img} */
-const CAT_FEATURE={rings:'assets/img/rings',bracelets:'assets/img/bracelets',necklaces:'assets/img/necklaces'};
-const CAT_SUBS={
-  rings:[{name:'Solitaire',q:'Solitaire',img:'assets/img/rings-solitaire'},{name:'Halo',q:'Halo',img:'assets/img/rings-halo'},{name:'Bridal sets',q:'Bridal',img:'assets/img/rings-bridal'},{name:'Eternity bands',q:'Eternity|Band',img:'assets/img/rings-eternity'}],
-  bracelets:[{name:'Tennis',q:'Tennis',img:'assets/img/bracelets-tennis'},{name:'Bangles',q:'Bangle',img:'assets/img/bracelets-bangles'},{name:'Link & station',q:'Link|Station',img:'assets/img/bracelets-link'}],
-  necklaces:[{name:'Pendants',q:'Pendant',img:'assets/img/necklaces-pendants'},{name:'Tennis necklaces',q:'Tennis Necklace',img:'assets/img/necklaces-tennis'},{name:'Solitaire',q:'Solitaire',img:'assets/img/necklaces-solitaire'}]};
-const subsOf=k=>(Array.isArray(k.subs)&&k.subs.length?k.subs:CAT_SUBS[k.id])||[];
-const subMatch=(p,q)=>!q||String(q).split('|').some(w=>p.name.toLowerCase().includes(w.trim().toLowerCase()));
-function cfItems(k,q){return visible().filter(p=>p.category===k.id&&subMatch(p,q)).slice(0,8)}
-function catFeature(k,i){
-  const items=cfItems(k);const pic=k.feature||CAT_FEATURE[k.id]||k.image;
-  if(!items.length||!pic)return '';
-  const subs=subsOf(k).filter(sb=>cfItems(k,sb.q).length);
-  const lc=k.name.toLowerCase();
-  return `<section class="catfeat${i%2?' flip':''}" data-cf="${esc(k.id)}">
-    <div class="cf-hero">${rImg(pic,'(min-width:960px) 40vw, 100vw',`class="cf-img on" alt="${esc(k.name)}" loading="lazy" decoding="async"`)}<img class="cf-img" alt="" aria-hidden="true" decoding="async">
-      <div class="cf-pv" aria-hidden="true"></div><div class="cf-cap"><h2>${esc(k.name)}</h2>
-        ${subs.length?`<ul class="cf-subs" role="list"><li><button type="button" class="on" data-sub="" data-cat="${esc(k.id)}" data-img="${esc(pic)}" aria-pressed="true">All ${esc(lc)}</button></li>${subs.map(sb=>`<li><button type="button" data-sub="${esc(sb.q)}" data-cat="${esc(k.id)}" data-img="${esc(sb.img||pic)}" aria-pressed="false">${esc(sb.name)}</button></li>`).join('')}</ul>`:''}
-        </div></div>
-    <div class="cf-grid" aria-live="polite">${items.map(card).join('')}</div></section>`}
-/* banner swap: cross-fade between two stacked images so there is never a blank frame */
-function cfShow(btn,commit){
-  const sec=btn.closest('.catfeat');if(!sec)return;const k=CATEGORIES.find(c=>c.id===btn.dataset.cat);if(!k)return;
-  const url=btn.dataset.img,[a,b]=sec.querySelectorAll('.cf-img'),cur=a.classList.contains('on')?a:b,nxt=cur===a?b:a;
-  if(cur.dataset.u!==url&&!(cur.classList.contains('on')&&cur.getAttribute('src')===rSrc(url))){nxt.dataset.u=url;nxt.onload=()=>{nxt.classList.add('on');cur.classList.remove('on')};nxt.sizes='(min-width:960px) 40vw, 100vw';nxt.srcset=rSet(url);nxt.src=rSrc(url);if(nxt.complete&&nxt.naturalWidth)nxt.onload()}
-  if(!commit)return;
-  sec.querySelectorAll('[data-sub]').forEach(x=>{const on=x===btn;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
-  const q=btn.dataset.sub;sec.querySelector('.cf-grid').innerHTML=cfItems(k,q).map(card).join('');
-  sec.dataset.sel=q;cfPreview(sec,null)}
-function cfRestore(sec){const sel=sec.querySelector('[data-sub].on');if(sel)cfShow(sel,false)}
-document.addEventListener('mouseover',e=>{const b=e.target.closest('.cf-subs [data-sub]');if(b&&matchMedia('(hover:hover)').matches)cfShow(b,true)});
-document.addEventListener('focusin',e=>{const b=e.target.closest('.cf-subs [data-sub]');if(b)cfShow(b,true)});
-document.addEventListener('click',e=>{const b=e.target.closest('.cf-subs [data-sub]');if(b)cfShow(b,true)});
 function card(p){
   const sale=p.salePrice&&p.salePrice<p.price;
   const tag=pStock(p)<=0?'<span class="tag">Sold out</span>':sale?'<span class="tag sale">Sale</span>':p.isNew?'<span class="tag">New</span>':p.best?'<span class="tag">Best seller</span>':'';
@@ -258,7 +223,7 @@ function checkout(){
       <h3 style="font-size:22px;margin-bottom:16px">Contact</h3>
       <div class="field"><label for="f-name">Full name</label><input id="f-name" name="name" required autocomplete="name"></div>
       <div class="two"><div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required autocomplete="email"></div>
-      <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" required autocomplete="tel" placeholder="70 123 456"></div></div>
+      <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" required autocomplete="tel" placeholder="050-123-4567"></div></div>
       <h3 style="font-size:22px;margin:8px 0 16px">Delivery</h3>
       <div class="field"><label for="f-addr">Address</label><input id="f-addr" name="address" required autocomplete="street-address"></div>
       <div class="two"><div class="field"><label for="f-city">City</label><input id="f-city" name="city" required></div>
@@ -329,7 +294,7 @@ function giftCard(){
       <div class="two"><div class="field"><label for="g-to">To</label><input id="g-to" name="to" required></div><div class="field"><label for="g-from">From</label><input id="g-from" name="from" required></div></div>
       <div class="field"><label for="g-msg">Message for the card (optional)</label><textarea id="g-msg" name="message" rows="3"></textarea></div>
       <button class="btn block">Add gift card to bag</button>
-      <p class="muted" style="font-size:13px">${esc(c.giftNote||'A real MONCLLÉRA gift card, beautifully packed, delivered with your order like any piece. Valid for one year from the purchase date.')}</p>
+      <p class="muted" style="font-size:13px">${esc(c.giftNote||'A real MONCLLÉRA gift card, beautifully packed, delivered with your order like any piece. Valid for five years from the purchase date.')}</p>
     </form></div></div>`;
 }
 const about=()=>`<div class="wrap"><div class="page-head"><span class="eyebrow">Our story</span><h1>About MONCLLÉRA</h1></div>
@@ -443,7 +408,7 @@ function pageNavDraw(a,b){const bar=$('#pageNav'),B=$('#navBack'),F=$('#navFwd')
 /* ---------- customer feedback ---------- */
 let fbOn=false,fbAt=0;
 const stars=n=>{n=Math.max(0,Math.min(5,Math.round(+n||0)));return `<span class="stars" role="img" aria-label="${n} / 5">${'★'.repeat(n)}<span class="off">${'★'.repeat(5-n)}</span></span>`};
-const fbDate=ms=>{try{return new Date(+ms).toLocaleDateString(window.ECLAT_LANG==='ar'?'ar-LB':'en-GB',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}};
+const fbDate=ms=>{try{return new Date(+ms).toLocaleDateString(window.ECLAT_LANG==='ar'?'ar-IL':'en-GB',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}};
 const fbList=()=>db().feedback||[];
 const fbCard=f=>`<article class="fb-card">${stars(f.rating)}<p>${esc(f.message)}</p><span class="muted">${esc(f.name)} · ${fbDate(f.created)}</span></article>`;
 function fbHomeHtml(){if(!fbOn)return '';const l=fbList().slice(0,3);
@@ -493,7 +458,7 @@ function trackPage(id){
   return `<div class="wrap narrow"><div class="page-head"><span class="eyebrow">${t('Your order')}</span><h1>${t('Track my order')}</h1><p class="muted">${t('Enter your order number and the phone number you used when you ordered.')}</p></div>
    <form id="trackForm" novalidate>
     <div class="field"><label for="tk-id">${t('Order number')}</label><input id="tk-id" name="order" value="${esc(id||'')}" placeholder="ME1234" required autocapitalize="characters" autocomplete="off" maxlength="30"></div>
-    <div class="field"><label for="tk-ph">${t('Phone number')}</label><input id="tk-ph" name="phone" type="tel" placeholder="70 123 456" required autocomplete="tel" maxlength="30"></div>
+    <div class="field"><label for="tk-ph">${t('Phone number')}</label><input id="tk-ph" name="phone" type="tel" placeholder="050-123-4567" required autocomplete="tel" maxlength="30"></div>
     <button class="btn block">${t('Check my order')}</button>
    </form><div id="trackOut" aria-live="polite"></div><div style="height:96px"></div></div>`}
 function trackResult(o){
@@ -626,21 +591,7 @@ const pImg=p=>p&&p.images&&p.images[0];
 function pvHtml(p){const sale=p.salePrice&&p.salePrice<p.price;
   return `<button type="button" class="pv-img" data-open="${p.id}" aria-label="Open ${esc(p.name)}">${pImg(p)?`<img src="${esc(pImg(p))}" alt="${esc(p.name)}">`:art(p.category)}<span class="pv-go">View this piece ↗</span></button>
     <div class="pv-info"><h3>${esc(p.name)}</h3><div class="price">${sale?`<span class="now">${money(p.salePrice)}</span><s>${money(p.price)}</s>`:money(p.price)}</div></div>`}
-/* showcase: the big banner is the preview */
-function cfPreview(sec,p,pin){
-  const tag=sec.querySelector('.cf-pv'),hero=sec.querySelector('.cf-hero');
-  if(pin!==undefined)sec.dataset.pin=p?p.id:'';
-  sec.querySelectorAll('.cf-grid .card').forEach(c=>c.classList.toggle('sel',!!p&&c.dataset.pid===sec.dataset.pin&&!!sec.dataset.pin));
-  if(!p){hero.dataset.pid='';hero.classList.remove('has-p');tag.innerHTML='';const on=sec.querySelector('[data-sub].on');if(on)cfShow(on,false);return}
-  hero.dataset.pid=p.id;hero.classList.add('has-p');
-  const sale=p.salePrice&&p.salePrice<p.price;
-  tag.innerHTML=`<strong>${esc(p.name)}</strong><span>${sale?money(p.salePrice):money(p.price)}</span>`;
-  const [a,b]=sec.querySelectorAll('.cf-img'),cur=a.classList.contains('on')?a:b,nxt=cur===a?b:a,url=pImg(p);
-  if(url&&cur.getAttribute('src')!==url){nxt.dataset.u='';nxt.removeAttribute('srcset');nxt.onload=()=>{nxt.classList.add('on');cur.classList.remove('on')};nxt.src=url;if(nxt.complete&&nxt.naturalWidth)nxt.onload()}}
-const pinned=sec=>sec.dataset.pin?product(sec.dataset.pin):null;
-document.addEventListener('mouseover',e=>{if(!canHover())return;const c=e.target.closest('.catfeat .cf-grid .card');if(!c)return;const sec=c.closest('.catfeat');cfPreview(sec,product(c.dataset.pid))});
-document.addEventListener('mouseout',e=>{const g=e.target.closest('.catfeat .cf-grid');if(!g||g.contains(e.relatedTarget))return;const sec=g.closest('.catfeat');if(sec.querySelector('.cf-hero').contains(e.relatedTarget))return;cfPreview(sec,pinned(sec))});
-/* other grids: floating preview on hover, centred preview on click/tap */
+/* floating preview on hover, centred preview on click/tap */
 let pvT=0,pvFor=null;
 function pvEl(){let el=$('#pvPop');if(!el){el=document.createElement('div');el.id='pvPop';el.className='pv-pop';el.setAttribute('role','dialog');el.innerHTML='<button type="button" class="pv-x" aria-label="Close preview">×</button><div class="pv-body"></div>';document.body.appendChild(el);
   el.addEventListener('mouseleave',e=>{if(!el.classList.contains('modal')&&!el.dataset.pin&&!(pvFor&&pvFor.contains(e.relatedTarget)))pvHide()})}return el}
@@ -649,10 +600,10 @@ function pvShow(card,modal){const p=product(card.dataset.pid);if(!p)return;const
   if(!modal){const r=card.getBoundingClientRect(),w=260,right=innerWidth-r.right>w+24;el.style.left=(right?r.right+12:Math.max(12,r.left-w-12))+'px';el.style.top=Math.max(76,Math.min(innerHeight-380,r.top))+'px'}else{el.style.left='';el.style.top=''}
   el.classList.add('open')}
 /* gold ripple from the point where a button is pressed */
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,a.btn,.btn,.chip,.ghost,.pn,.icon-btn,.wish,.cat');if(!b||b.disabled)return;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,a.btn,.btn,.chip,.ghost,.pn,.icon-btn,.wish');if(!b||b.disabled)return;
   const r=b.getBoundingClientRect(),s=document.createElement('span');s.className='rp';s.style.left=(e.clientX-r.left)+'px';s.style.top=(e.clientY-r.top)+'px';b.appendChild(s);setTimeout(()=>s.remove(),650)});
 function selectCard(card){document.querySelectorAll('.card.sel').forEach(c=>{if(c!==card)c.classList.remove('sel')});card.classList.add('sel')}
-function clearSel(){document.querySelectorAll('.card.sel').forEach(c=>{if(!c.closest('.catfeat'))c.classList.remove('sel')});const el=$('#pvPop');if(el&&el.dataset.pin){delete el.dataset.pin;pvHide()}}
+function clearSel(){document.querySelectorAll('.card.sel').forEach(c=>c.classList.remove('sel'));const el=$('#pvPop');if(el&&el.dataset.pin){delete el.dataset.pin;pvHide()}}
 function openProduct(id){if(location.hash==='#/product/'+id)return;pvHide();slideIn=true;location.hash='#/product/'+id}
 document.addEventListener('dblclick',e=>{const c=e.target.closest('.card[data-pid]');if(c&&!e.target.closest('[data-wish],[data-add]')){e.preventDefault();openProduct(c.dataset.pid)}});
 function pvHide(){const el=$('#pvPop');if(!el)return;delete el.dataset.pin;if(el.classList.contains('modal'))$('#scrim').classList.remove('open');el.classList.remove('open','modal');pvFor=null}
@@ -666,17 +617,12 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-wish]'))return;
   const open=e.target.closest('[data-open]');if(open){e.preventDefault();pvHide();slideIn=true;location.hash='#/product/'+open.dataset.open;return}
   if(e.target.closest('.pv-x')){pvHide();return}
-  const hero=e.target.closest('.cf-hero');
-  if(hero&&!e.target.closest('.cf-subs')){if(hero.dataset.pid){slideIn=true;location.hash='#/product/'+hero.dataset.pid}return}
   const card=e.target.closest('.card[data-pid]');
   if(card){e.preventDefault();
     if(card.classList.contains('sel')){openProduct(card.dataset.pid);return}      /* second click -> product page */
-    selectCard(card);const sec=card.closest('.catfeat');                          /* first click -> stay, highlight */
-    if(sec){cfPreview(sec,product(card.dataset.pid),true);if(!canHover())sec.querySelector('.cf-hero').scrollIntoView({behavior:'smooth',block:'start'})}
-    else if(canHover()){pvShow(card,false);pvEl().dataset.pin='1'}else pvShow(card,true);return}
+    selectCard(card);                                                              /* first click -> stay, highlight */
+    if(canHover()){pvShow(card,false);pvEl().dataset.pin='1'}else pvShow(card,true);return}
   if(!e.target.closest('#pvPop'))clearSel();
-  const tile=e.target.closest('.cats a.cat[href^="#/shop/"]');
-  if(tile){const id=tile.getAttribute('href').split('/')[2],sec=document.querySelector(`.catfeat[data-cf="${id}"]`);if(sec){e.preventDefault();sec.scrollIntoView({behavior:'smooth',block:'start'})}}
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')pvHide()});
 addEventListener('hashchange',pvHide);

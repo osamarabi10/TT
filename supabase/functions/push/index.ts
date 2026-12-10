@@ -3,11 +3,11 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
-const ALLOWED_ORIGINS = /^https:\/\/(eclat-olive\.vercel\.app|maison-eclat-roan\.vercel\.app|maison-eclat-[a-z0-9-]+-o-studio-s-projects\.vercel\.app|eclat-[a-z0-9-]+-kazounlara27-9757\.vercel\.app)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+const ALLOWED_ORIGINS = /^https:\/\/(maison-eclat-roan\.vercel\.app|maison-eclat(-[a-z0-9-]+)?-o-studio-s-projects\.vercel\.app)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const corsFor = (req: Request) => {
   const origin = req.headers.get("origin") ?? "";
   return {
-    "Access-Control-Allow-Origin": ALLOWED_ORIGINS.test(origin) ? origin : "https://eclat-olive.vercel.app",
+    "Access-Control-Allow-Origin": ALLOWED_ORIGINS.test(origin) ? origin : "https://maison-eclat-roan.vercel.app",
     "Vary": "Origin",
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-eclat-secret",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
     const k = await keys();
     if (req.method === "GET") return json(req, { key: k.vapid_public }); // public key only
     if (req.method !== "POST") return json(req, { error: "method not allowed" }, 405);
-    webpush.setVapidDetails("https://eclat-olive.vercel.app", k.vapid_public!, k.vapid_private!);
+    webpush.setVapidDetails("https://maison-eclat-roan.vercel.app", k.vapid_public!, k.vapid_private!);
     const body = await req.json().catch(() => ({}));
 
     // 1) "Send test alert" from the admin page: must be a signed-in admin, goes to that one device only
@@ -77,7 +77,8 @@ Deno.serve(async (req) => {
     // 2) new order from the database trigger: must carry the private secret
     if (req.headers.get("x-eclat-secret") !== k.hook_secret) return json(req, { error: "forbidden" }, 403);
     const money = Number(body.total);
-    const text = `#${body.id ?? ""}${isFinite(money) ? " · $" + money : ""}${body.zone ? " · " + body.zone : ""}`;
+    const cur = String(body.currency || "₪");
+    const text = `#${body.id ?? ""}${isFinite(money) ? " · " + cur + money : ""}${body.zone ? " · " + body.zone : ""}`;
     const { data: subs } = await db.from("push_subscriptions").select("*");
     const payload = JSON.stringify({ title: "🛍️ New MONCLLÉRA order", body: text, url: "/admin.html#orders", tag: "eclat-order-" + (body.id ?? Date.now()) });
     const results = await Promise.all((subs ?? []).map((s) => send(s, payload)));

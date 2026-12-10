@@ -206,6 +206,7 @@ For any privacy question, message us on WhatsApp or through the Contact page.`
     db.products=products.map(num);db.products.forEach(p=>{if(!onSale(p))p.salePrice=null});applySettings(settings&&settings.data);
   }
   const oneYear=(ms)=>{const d=new Date(ms||Date.now());d.setFullYear(d.getFullYear()+1);try{return d.toLocaleDateString('en-CA',{timeZone:'Asia/Jerusalem'})}catch(e){return d.toISOString().slice(0,10)}};
+  const fiveYears=(ms)=>{const d=new Date(ms||Date.now());d.setFullYear(d.getFullYear()+5);try{return d.toLocaleDateString('en-CA',{timeZone:'Asia/Jerusalem'})}catch(e){return d.toISOString().slice(0,10)}};
   async function loadAdmin(){
     const T={products:'products',customers:'customers',orders:'orders',promos:'promos',giftCards:'gift_cards',subscribers:'subscribers',messages:'messages'};
     /* newest 5000 rows of each table (oldest first in memory), so recent orders never drop off */
@@ -213,7 +214,7 @@ For any privacy question, message us on WhatsApp or through the Contact page.`
     const out=await Promise.all(Object.values(T).map(t=>t==='promos'?q(sb.from(t).select('*')):q(sb.from(t).select('*').order('created',{ascending:false}).limit(5000)).then(r=>r.reverse())));
     Object.keys(T).forEach((k,i)=>db[k]=out[i].map(num));
     db.products.reverse();
-    db.giftCards.forEach(g=>{if(!g.expires&&g.created)g.expires=oneYear(g.created)});
+    db.giftCards.forEach(g=>{if(!g.expires&&g.created)g.expires=fiveYears(g.created)});
     const s=await q(sb.from('settings').select('data').eq('id',1).maybeSingle());applySettings(s&&s.data);
     try{db.feedback=await q(sb.from('feedback').select('*').order('created',{ascending:false}).limit(1000));db.feedbackOn=true}catch(e){db.feedback=[];db.feedbackOn=false}
     db.team=await q(sb.from('admins').select('*')).catch(()=>[]);
@@ -307,7 +308,7 @@ For any privacy question, message us on WhatsApp or through the Contact page.`
     }
   }
   async function addGiftCard(g){
-    const row={expires:oneYear(),...g};
+    const row={expires:fiveYears(),...g};
     try{return await q(sb.from('gift_cards').insert(row))}
     catch(e){if(/expires/.test(String(e&&e.message||''))){const {expires,...rest}=row;return q(sb.from('gift_cards').insert(rest))}throw e}
   }
@@ -363,8 +364,8 @@ For any privacy question, message us on WhatsApp or through the Contact page.`
   }
   const img=(p,i=0)=>p.images&&p.images[i]?`<img src="${esc(p.images[i])}" alt="${esc(p.name)}" loading="lazy">`:art(p.category,i);
 
-  const VERSION='4.1';
+  const VERSION='4.2';
   window.ECLAT={VERSION,get db(){return db},get errors(){return errors},sb,SUPABASE_URL,SUPABASE_KEY,save,loadStore,loadAdmin,placeOrder,checkPromo,subscribe,sendMessage,loadFeedback,sendFeedback,trackOrder,uploadImage,uploadVideo,healthCheck,withRetry,
-    uid,money,effPrice,onSale,today,oneYear,checkGift,processReturn,toggleCancelOrder,receiveBatch,syncBatchDelta,addGiftCard,delMessage,delSubscriber,art,img,esc,CATEGORIES,DEFAULT_CATEGORIES,DEFAULT_CONTENT,addTeam,createTeamUser,removeTeam,
+    uid,money,effPrice,onSale,today,oneYear,fiveYears,checkGift,processReturn,toggleCancelOrder,receiveBatch,syncBatchDelta,addGiftCard,delMessage,delSubscriber,art,img,esc,CATEGORIES,DEFAULT_CATEGORIES,DEFAULT_CONTENT,addTeam,createTeamUser,removeTeam,
     optStock:p=>Array.isArray(p.options)&&p.options.length?p.options.reduce((a,o)=>a+(+o.stock||0),0):p.stock};
 })();

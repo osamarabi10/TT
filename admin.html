@@ -13,7 +13,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>MONCLLÉRA Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Jost:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=89">
+<link rel="stylesheet" href="styles.css?v=90">
 <style>
 /* admin is a light workspace: override the storefront's dark theme tokens so panels and text stay readable */
 :root{--ivory:#FAF6F0;--pearl:#F2EBE1;--ink:#2E2A26;--ink-muted:#6B635B;--hairline:#E2D9CC;--brand:#7A5C2E;--gold:#B8955A;--gold-ink:#7A5C2E;--sage-deep:#7A5C2E;--rose-deep:#7A5C2E;--on-brand:#fff}
@@ -104,7 +104,7 @@ td input[type=number]{width:90px}
 .bars div:hover{background:var(--sage-deep)}
 .bars div span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--ink-muted)}
 .nbadge{background:#d33;color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-left:4px}
-.ptabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
+.ptabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}.ptabs.two{grid-template-columns:repeat(2,1fr)}
 .ptab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:12px 6px;min-height:84px;border:1px solid var(--hairline);background:#fff;border-radius:var(--r-md);font:inherit;color:inherit;cursor:pointer;text-align:center}
 .ptab strong{font-weight:500;font-size:14px}
 .ptab.on{border:2px solid var(--rose-deep);background:var(--rose)}
@@ -113,14 +113,14 @@ td input[type=number]{width:90px}
 </head>
 <body class="is-admin">
 <div class="adm">
-  <aside class="side"><a href="index.html" class="logo">MONCLLÉRA</a><span class="muted" style="font-size:12px">Admin <span id="admVer">v4.1</span> · <a class="link" href="index.html">View store</a></span>
+  <aside class="side"><a href="index.html" class="logo">MONCLLÉRA</a><span class="muted" style="font-size:12px">Admin <span id="admVer">v4.2</span> · <a class="link" href="index.html">View store</a></span>
     <nav id="anav"></nav></aside>
   <main class="content" id="view"></main>
 </div>
 <div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
-<script src="data.js?v=71"></script>
-<script src="admin.js?v=73"></script>
+<script src="data.js?v=72"></script>
+<script src="admin.js?v=74"></script>
 </body>
 </html>

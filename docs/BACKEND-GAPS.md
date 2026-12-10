@@ -1,20 +1,20 @@
 # Backend gaps tracker
 
 Supabase project: **TTT** (`izzohodncgildtvrjanl`, ap-south-1). This is the project `data.js` points to.
-Status as of 2026-12-09. Checked by reading the live database (RPCs, policies, triggers, storage, edge functions) and the local repo. Changes were applied to TTT and read back; no real order was placed.
+Status as of 2026-12-10. Checked and updated live against TTT (`izzohodncgildtvrjanl`) via Supabase MCP and verified with role-impersonation SQL + security/performance advisors.
 
 Priority: **P0** blocks a feature now · **P1** breaks something silently or on a path users hit · **P2** cleanup.
 
 | # | Pri | Status | Gap | Where | Fix / result |
 |---|-----|--------|-----|-------|-----|
-| B1 | P0 | Done 2026-12-09 | Edge function `push` was not deployed to TTT. | `supabase/functions/push/index.ts` | Deployed (`push` v3, verify_jwt off; it checks its own secret or admin session). |
-| B2 | P0 | Done 2026-12-09 (deployed; owner/staff 403 test pending admin login, see B13) | Edge function `team-user` was not deployed to TTT. | `supabase/functions/team-user/index.ts` | Deployed (`team-user` v2). Unauthenticated call returns 401. |
+| B1 | P0 | Done 2026-12-10 | Edge function `push` was not deployed to TTT / hardcoded `$` and Lebanon CORS origins. | `supabase/functions/push/index.ts` | Redeployed (`push` v4, verify_jwt off): uses shop currency (`₪` default) passed by `eclat_notify_order()` and isolates `ALLOWED_ORIGINS` to this project. |
+| B2 | P0 | Done 2026-12-10 (deployed; owner/staff 403 test pending admin login, see B13) | Edge function `team-user` was not deployed to TTT / included Lebanon CORS origins. | `supabase/functions/team-user/index.ts` | Redeployed (`team-user` v3) with isolated Israel project `ALLOWED_ORIGINS`. Unauthenticated call returns 401. |
 | B3 | P1 | Done in code 2026-12-09 (end-to-end test order pending) | Order push alerts failed silently. | DB trigger `eclat_notify` → `eclat_notify_order()` | Same change as B11: a failed push is now written to `audit_log`. Confirm with one test Online order. |
 | B4 | P1 | Done 2026-12-09 | Migration `20261208120000_moncllera_brand_text` was applied outside the migration history. | `supabase/migrations/` | Registered in `schema_migrations`. |
-| B5 | P2 | Open | Remote migration history (`eclat_setup`, `eclat_upgrade_2`, `eclat_upgrades_3_to_13`, `eclat_pin_search_path`, `eclat_gift_cards_five_years`, plus `eclat_hardening_b8_b11` and `eclat_restore_is_admin_anon_execute` from this session) does not match the 10 local files by name. | `supabase/migrations/` | Diff local files against remote schema; agree one source of truth. Not blocking production. |
-| B6 | P2 | Done 2026-12-09 | `anon` had table-level SELECT on sensitive tables. | Table grants | Revoked. Anon now has only: SELECT on `products`, `settings`, `feedback`; INSERT on `feedback`, `messages`, `subscribers`. |
+| B5 | P2 | Done 2026-12-10 | Remote migration history did not match local `supabase/migrations/`. | `supabase/migrations/`, `ECLAT-ALL-IN-ONE.sql` | Reconciled `supabase/migrations/` 1-to-1 with live `supabase_migrations.schema_migrations` (10 migrations) and rebuilt `ECLAT-ALL-IN-ONE.sql` from them. |
+| B6 | P2 | Done 2026-12-10 | `anon` had table-level SELECT on sensitive tables (and re-granting table-level SELECT on `products` had re-exposed `cost` and `sku`). | Table & column grants (`20261210161806_eclat_b5_b6_grants_sync.sql`) | Fixed and recorded in migrations: `anon` has column-level SELECT on `products` (excluding `cost` and `sku`), SELECT on `settings` and `feedback`, and INSERT on `feedback`, `messages`, `subscribers`. Verified `has_column_privilege('anon','public.products','cost','SELECT') = false`. |
 | B7 | P2 | Done (frontend workaround, F1); DB unchanged | Frontend ordered `promos` by `created`, which the table does not have. | `data.js` `loadAdmin` | The frontend no longer orders `promos`. Adding the column is not needed. |
-| B8 | P2 | **Attempted and reverted. Open.** | `is_admin()` is executable by `anon` and PUBLIC. | `public.is_admin()` | Revoking execute from anon **broke the storefront**: policies that anon queries evaluate `is_admin()` as anon, and the products page returned "permission denied for function is_admin". Reverted the same day (migration `eclat_restore_is_admin_anon_execute`). The real fix is to rewrite those policies so anon paths do not call `is_admin()`, then revoke. Test with the storefront and an admin login before and after. |
+| B8 | P2 | Done 2026-12-10 | `is_admin()` was executable by `anon` and PUBLIC. | `public.is_admin()`, RLS policies (`20261210161347_eclat_b8_rls_israel_hardening.sql`) | Split `anon` SELECT/INSERT policies from `authenticated` admin policies so `anon` never evaluates `is_admin()`, wrapped RLS helper calls in `(select ...)` for initPlan caching (clearing all 6 `multiple_permissive_policies` performance advisor warnings), and revoked `EXECUTE` on `is_admin()`, `is_owner()`, and `my_role()` from `PUBLIC` and `anon`. Verified live as `anon` and via security/performance advisors. |
 | B9 | P2 | Done (already in place; verified in the function body) | `track_order` anon-callable; could be guessed. | `public.track_order` | Already calls `eclat_check_rate`: 25 calls per minute overall, and 8 per 10 minutes per phone number's last 8 digits. |
 | B10 | P2 | Done (already in place; verified on the bucket) | Storage upload had no server-side type or size limit. | bucket `product-images` | Bucket already has `file_size_limit` = 31457280 (30 MB) and `allowed_mime_types` = JPEG, PNG, WebP, GIF, MP4, WebM. |
 | B11 | P0 | Done 2026-12-09 (end-to-end test pending) | `eclat_notify_order()` swallowed push errors (`exception when others then null`). | DB function `eclat_notify_order` | Now, on failure, inserts an `audit_log` row (`action='push_failed'`, `tbl='orders'`, `changes` = error and SQLSTATE). It still never blocks the order insert. Check with a test Online order (needs approval; creates a real order). |
@@ -49,7 +49,7 @@ Checked: table grants and RLS per table, storage policies, every `SECURITY DEFIN
 - **CSP:** `media-src 'self' blob: https://*.supabase.co` for the landing film and hero video uploads. `style-src 'unsafe-inline'` is still needed by the inline styles.
 - **Advisor, intentional:** the storefront RPCs (`place_order`, `track_order`, `check_promo`, `check_gift`, `health_check`) are anon-callable on purpose. Their guards are B9 and the rate limits.
 
-Priority order to close what's left: **B13** (admin login, blocks all admin testing), **B8** (needs policy rewrite first), **B5** (migration history).
+Priority order to close what's left: **B13** (owner admin login — needs the owner's email address).
 
 ## Verified OK (no action)
 
